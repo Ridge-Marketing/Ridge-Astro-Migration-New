@@ -93,7 +93,7 @@ const resolvedProjects = (await Promise.all(
                   <WpImage src={project.featureScreenUrl} alt={project.featureScreenAlt} class="object-cover w-full" responsive />
                   <a
                     class={`${theme.text_links.BASE_STYLING}${theme.text_links.STD}${theme.text_links.FWD_BASE}${theme.text_links.ARW_FWD_BLACK}${theme.text_links.HOVER_GREEN}${theme.text_links.HOVER_ARW_FWD_GREEN} mt-3`}
-                    href={project.uri}
+                    href={`${project.uri}/`}
                   >
                     {project.title}
                   </a>
@@ -111,7 +111,7 @@ const resolvedProjects = (await Promise.all(
                         <img src={project.darkLogoUrl} alt={project.darkLogoAlt} class={logoClasses} />
                       )}
                       <a
-                        href={project.uri}
+                        href={`${project.uri}/`}
                         class={`${theme.button.BASE_STYLING} ${theme.button.SOLID_GREEN_HOVER_LIGHT} -translate-y-5 group-hover:translate-y-0 focus-within:translate-y-0 opacity-0 group-hover:opacity-100 focus-within:opacity-100 cursor-pointer min-w-max h-min z-20 transition-all duration-300 ease-out`}
                       >
                         CASE STUDY
