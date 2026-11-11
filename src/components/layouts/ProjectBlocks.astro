@@ -63,7 +63,9 @@ const resolvedProjects = (await Promise.all(
           gridImageUrl      : gridImage?.source_url || '',
           gridImageAlt      : gridImage?.alt_text || '',
           darkLogoUrl       : darkLogo?.source_url || getImageUrl(logos.dark || logos.light) || '',
-          darkLogoAlt       : darkLogo?.alt_text || `${title} logo`,
+          // Gatsby's alt (ProjectBlocks.js); the logos' media-library alts are
+          // inconsistent ("then prevalent logo", "the tingley logo")
+          darkLogoAlt       : `${title} logo`,
           isSvgLogo         : (darkLogo?.source_url || getImageUrl(logos.dark || logos.light) || '').endsWith('.svg'),
         }
       }

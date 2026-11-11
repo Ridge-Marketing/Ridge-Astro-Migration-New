@@ -19,7 +19,10 @@ export async function getStaticPaths() {
 
     const landers = allLanders.filter((p: any) => {
         const fields = p.acf?.additional_blog_fields || p.acf?.additionalBlogFields || {};
-        return !fields.preview_mode && !fields.previewMode;
+        return !fields.preview_mode && !fields.previewMode
+            // 301s to the homepage (public/_redirects, redirects.json); a built
+            // page would shadow the redirect on Netlify
+            && p.slug !== 'your-marketing-dream-team';
     });
 
     return landers.map((lander: any, index: number) => {

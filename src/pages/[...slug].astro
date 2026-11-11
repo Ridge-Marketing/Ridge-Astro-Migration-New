@@ -18,8 +18,10 @@ export async function getStaticPaths() {
   return allPages
     .filter((page: any) => {
       const path = extractPath(page.link);
-      // Exclude the front page (handled by index.astro)
-      return page.slug !== 'homepage' && path !== '/';
+      // Exclude the front page (handled by index.astro), and /wrapped_2024/,
+      // which 301s to the homepage (public/_redirects, redirects.json) — a
+      // built page would shadow the redirect on Netlify
+      return page.slug !== 'homepage' && path !== '/' && path !== '/wrapped_2024/';
     })
     .map((page: any) => {
       const path = extractPath(page.link);

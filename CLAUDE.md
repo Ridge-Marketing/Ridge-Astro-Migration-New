@@ -254,6 +254,14 @@ export async function getStaticPaths() {
 - **Alt text**: pass the CMS alt (`image.alt_text`) on every content image,
   hero/header backgrounds included; `alt=""` only when the CMS has none or
   the image sits next to the same text (menu icons, button arrows).
+  Exceptions where Gatsby built alt from a field (and the media-library alts
+  are worse): `ProjectBlocks` logos = `${title} logo`, `TeamGrid` photos =
+  member name, `PostCards` = the post's featured image alt even when the
+  square image shows. Gatsby's blog post hero was a hardcoded
+  `featured image`; Astro uses the CMS alt, falling back to that string.
+  To audit against production, compare alts per image filename across
+  all sitemap pages, skipping placeholder imgs by **attribute**
+  (`\sdata-wp-placeholder`), since the main img's onload text mentions it.
 
 - `Section` for the top-level wrap (padding, bg color, anchor IDs).
 - `Container` for width (`default | slim | mini | none`).
@@ -467,16 +475,22 @@ from the build entirely.
   privacy, barn-of-brands, the b2b AI service page — also missing on
   production) get `DEFAULT_OG` in `Head.astro`, the barn illustration.
   `twitter:image` falls back to `og:image`; width/height/alt are emitted.
+  Keep `DEFAULT_OG` a JPG/PNG: X, Facebook and LinkedIn don't render SVG
+  social images.
+- Twitter tags use `name="twitter:…"` (X's spec). They were `property=`,
+  which validators/SEO crawlers report as a missing `twitter:card`; Gatsby's
+  page template emitted `name=`.
   Better still, set the image in Yoast (per page, or the site default).
 - `public/robots.txt` matches the Gatsby-generated one (allow all, sitemap
   index, apex host).
 
 ## Status
 
-Build: 108 pages + `404.html`, zero unrecognized layouts (as of 2026-10-27).
+Build: 106 pages + `404.html`, zero unrecognized layouts (108 before the
+2026-11-11 retirements).
 Every URL in production's sitemap (98) is built, and `dist/sitemap-0.xml`
-matches it 1:1 on the apex host. The extra 10 routes are landers, thank-you
-pages and `/wrapped_2024`, which the sitemap filter excludes on purpose.
+matches it 1:1 on the apex host. The extra routes are landers and thank-you
+pages, which the sitemap filter excludes on purpose.
 
 **Routes ported:** `/`, `/[...slug]`, `/blog`, `/blog/[slug]`,
 `/service/[slug]`, `/project/[slug]`, `/lander/[slug]`, `/404`, and the four
@@ -513,15 +527,11 @@ GridDev), WebDesignApproach (empty in Gatsby too), QuotesPpc.
   (`ConsentLoader` / `src/static/consent.js`), adds a Do-Not-Sell link in the
   footer, and dropped Mouseflow. Astro's `Layout.astro` still loads GTM
   unconditionally — must be ported before launch.
-- `/wrapped_2024` renders blank (hardcoded Gatsby component, not ported).
-  Production serves it (200), but it's out of the sitemap — port or redirect.
-- **`/lander/your-marketing-dream-team/`** renders empty. Gatsby renders
-  `PpcLanderWrapper` (non-CMO) from the "PPC 2026" ACF group
-  (`group_69446878313aa`, lander 7895), which still isn't in REST as of
-  2026-11-04 (only `page_header_responsive` comes back). The headless theme's
-  `acf/load_field_group` filter at the end of `functions.php` forces
-  `show_in_rest` for it and for AI Audit — if that's deployed, check the
-  group's location rule. Then port the non-CMO wrapper.
+- **Retired pages**: `/wrapped_2024/` and `/lander/your-marketing-dream-team/`
+  (plus the old `/your-marketing-dream-team/` short link) 301 to `/`
+  (2026-11-11), in both `public/_redirects` and `redirects.json`. Their
+  routes skip them in `getStaticPaths`. A built page at a path shadows a
+  plain Netlify redirect, so retiring any page needs both steps.
 - **By-ID lookups return `null` on failure** (`getProjectById`,
   `getServiceById`, `getMediaById`, `getReviewById`); callers that map over
   IDs must `.filter(Boolean)` the results. `ProjectBlocks` didn't, and a

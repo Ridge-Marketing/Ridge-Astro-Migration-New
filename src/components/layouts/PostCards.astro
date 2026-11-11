@@ -85,7 +85,9 @@ const resolvedCards = await Promise.all(
       imageSrc: resolved?.source_url || '',
       // Gatsby used the featured image's alt even when showing the square
       // image; prefer the square image's own alt, then fall back to that
-      imageAlt: resolved?.alt_text || featuredMedia?.alt_text || '',
+      // The featured image's alt even when the square image is shown, as
+      // Gatsby's PostCards.js did (it's the fuller description)
+      imageAlt: featuredMedia?.alt_text || resolved?.alt_text || '',
     };
   })
 );

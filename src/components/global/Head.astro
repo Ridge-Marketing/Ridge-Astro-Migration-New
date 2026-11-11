@@ -35,7 +35,7 @@ const ogUrl      = toSite(seo?.og_url) || canonical;
 // Yoast → Social; a site default in Yoast → Settings → Site basics also wins
 // over this. twitter:image falls back to the og:image.
 const DEFAULT_OG = {
-  url   : 'https://cms.ridgemarketing.com/wp-content/uploads/2023/09/Barn-Badge.svg',
+  url   : 'https://cms.ridgemarketing.com/wp-content/uploads/2023/08/cropped-ridge-marketing-favicon-512px.png',
   width : 254,
   height: 254,
   alt   : 'Ridge Marketing’s badge, barn of brands',
@@ -78,13 +78,15 @@ const schema     = seo?.schema
 {ogImage && og?.height && <meta property="og:image:height" content={String(og.height)} />}
 {ogImage && ogImageAlt && <meta property="og:image:alt" content={ogImageAlt} />}
 
-<!-- Twitter -->
-<meta property="twitter:card" content={seo?.twitter_card || 'summary_large_image'} />
-{ogUrl && <meta property="twitter:url" content={ogUrl} />}
-{seo?.twitter_title && <meta property="twitter:title" content={seo.twitter_title} />}
-{seo?.twitter_description && <meta property="twitter:description" content={seo.twitter_description} />}
-{twImage && <meta property="twitter:image" content={twImage} />}
-{twImage && ogImageAlt && <meta property="twitter:image:alt" content={ogImageAlt} />}
+<!-- Twitter: name=, per X's card spec. Validators and SEO crawlers look
+     for name="twitter:card"; Gatsby's page template emitted it, property= only
+     reads as missing -->
+<meta name="twitter:card" content={seo?.twitter_card || 'summary_large_image'} />
+{ogUrl && <meta name="twitter:url" content={ogUrl} />}
+{seo?.twitter_title && <meta name="twitter:title" content={seo.twitter_title} />}
+{seo?.twitter_description && <meta name="twitter:description" content={seo.twitter_description} />}
+{twImage && <meta name="twitter:image" content={twImage} />}
+{twImage && ogImageAlt && <meta name="twitter:image:alt" content={ogImageAlt} />}
 
 <!-- Structured data -->
 {schema && <script type="application/ld+json" set:html={schema} />}

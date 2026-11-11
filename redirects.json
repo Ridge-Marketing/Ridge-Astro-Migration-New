@@ -642,12 +642,18 @@
         "fromPath": "/adjusting-focus-the-effects-of-social-media-on-photography-art", "toPath": "/blog/adjusting-focus-the-effects-of-social-media-on-photography-art"
     },
     {
-        "fromPath": "/your-marketing-dream-team/", "toPath": "/lander/your-marketing-dream-team/"
+        "fromPath": "/your-marketing-dream-team/", "toPath": "/"
     },
     {
         "fromPath": "/audit/", "toPath": "/lander/audit/"
     },
     {
         "fromPath": "/service/sem-ppc/", "toPath": "/service/digital-advertising/"
+    },
+    {
+        "fromPath": "/lander/your-marketing-dream-team/", "toPath": "/"
+    },
+    {
+        "fromPath": "/wrapped_2024/", "toPath": "/"
     }
 ]

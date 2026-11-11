@@ -49,7 +49,9 @@ const resolvedImages = await Promise.all(
       {members.map((member: any, idx: number) => {
         const img = resolvedImages[idx];
         const src = img?.source_url || '';
-        const alt = img?.alt_text || member.name || '';
+        // The member's name, as Gatsby's TeamGrid.js did; the photos' media
+        // alts are unreliable (one misspells the name)
+        const alt = member.name || img?.alt_text || '';
 
         return (
           <div class="flex flex-col items-center text-center">
