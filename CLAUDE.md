@@ -343,6 +343,12 @@ of most "content is narrower than production" bugs.
   GraphQL, so production always renders them slim whatever the CMS says:
   BrandingCards, ButtonRow, FrequentlyAskedQuestions, TwoColIconText,
   TwoColImageList, TwoColImageText. Their Astro ports hard-code `slim`.
+- Same story for **HomeHero2026**: Gatsby never queried its `layoutSettings`,
+  so production's Section has no padding or background. The CMS's
+  `padding.top: standard` made the Astro hero 80px taller; the port pins
+  padding to none and the Section to transparent. Note Gatsby's Section never
+  applies its `py-12` default (padding comes only from settings), while
+  Astro's adds `py-12` when settings have no padding.
 - Bare `container` divs in Gatsby code (header, slider inner, mobile menu,
   blog nav) have no `px-4`; ports keep that exactly. The footer uses
   `Container` (so it has `px-4`), and the blog post hgroup/article are capped

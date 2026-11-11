@@ -29,7 +29,13 @@ interface Props {
 
 const { layoutData } = Astro.props;
 const content        = layoutData.layoutContent || {};
-const settings       = layoutData.layoutSettings || {};
+// Gatsby's page query never fetched homeHero2026's layoutSettings, so
+// production's Section gets none: no padding and no background class. The
+// CMS has padding.top "standard", which here added pt-20 (80px taller than
+// production). Pin both instead: zero padding (Section's no-settings default
+// is py-12, unlike Gatsby's), and transparent so the -z-10 black backing shows
+// through the 70% video rather than a white section background.
+const settings       = { padding: { top: 'none', bottom: 'none' } };
 const video          = content.video || '';
 const button         = content.componentButton;
 
@@ -47,7 +53,7 @@ const mobileImageUrl = mobileImage?.source_url || '';
 const overlay = 'linear-gradient(127deg, rgba(29,64,67,0.85) 24.09%, rgba(28,56,56,0.5) 62.33%, rgba(28,56,56,0.7) 88.78%)';
 ---
 
-<Section classes="relative overflow-hidden" settings={settings}>
+<Section classes="relative overflow-hidden" settings={settings} transparent>
   {video ? (
     <video
       playsinline
