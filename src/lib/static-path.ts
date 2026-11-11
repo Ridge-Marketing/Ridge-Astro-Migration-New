@@ -10,14 +10,29 @@
 export const CMS_ORIGIN   = 'https://cms.ridgemarketing.com';
 export const UPLOADS_PATH = '/wp-content/uploads/';
 
-// http(s):// or protocol-relative, optionally www. Percent-encoded URLs (e.g.
-// /.netlify/images?url=https%3A%2F%2Fcms...) deliberately don't match — the
-// image CDN needs the absolute origin.
+// http(s):// or protocol-relative, optionally www
 const CMS_UPLOADS_RE = /(?:https?:)?\/\/(?:www\.)?cms\.ridgemarketing\.com\/wp-content\/uploads\//g;
+
+// Image CDN source URLs (/.netlify/images?url=https%3A%2F%2Fcms...). The CDN
+// fetches a relative source through the site's own rewrites, so pointing it at
+// the /wp-content/uploads/* proxy keeps the CMS host out of the page. Only
+// matched after "/.netlify/images?url=", so encoded CMS URLs elsewhere (share
+// links) stay absolute.
+const CDN_CMS_SOURCE_RE = /(\/\.netlify\/images\?url=)https?%3A%2F%2F(?:www\.)?cms\.ridgemarketing\.com(?=%2Fwp-content%2Fuploads%2F)/gi;
+
+/** Point image CDN sources at the /wp-content/uploads/ proxy (relative). */
+export function rewriteCdnSources(input: string): string {
+  return input.replace(CDN_CMS_SOURCE_RE, '$1');
+}
 
 /** Rewrite every CMS uploads URL in a string (HTML, JSON, CSS) to /wp-content/uploads/. */
 export function rewriteCmsUploads(input: string): string {
-  return input.replace(CMS_UPLOADS_RE, UPLOADS_PATH);
+  return rewriteCdnSources(input.replace(CMS_UPLOADS_RE, UPLOADS_PATH));
+}
+
+/** Turn an absolute CMS uploads URL into the site-relative, proxied path. */
+export function toUploadsPath(url: string): string {
+  return url.replace(CMS_UPLOADS_RE, UPLOADS_PATH);
 }
 
 // href="https://cms.ridgemarketing.com/..." inside WYSIWYG content (blog posts,

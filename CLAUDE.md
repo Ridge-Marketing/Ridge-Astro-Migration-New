@@ -108,6 +108,13 @@ src/
   and a 504 burst on Netlify outlasted 5);
   pagination follows `X-WP-TotalPages`. `getMenus`, `getMenuItems` and
   `getOptionsPage` are cached too — the header/footer call them on every page.
+- **CMS host never appears in image URLs.** `/wp-content/uploads/*` is
+  proxied to the CMS (`public/_redirects`, 200 rewrite), and the middleware
+  rewrites raw upload URLs to it. Netlify's image CDN follows the site's
+  rewrites, so `/.netlify/images?url=` sources are made relative too
+  (`rewriteCmsUploads` for Astro's `<Image>`, `toUploadsPath` in
+  `netlifyImg` for islands); tested byte-identical to the absolute form.
+  Build-time `getImage()` still gets the absolute URL (`toCmsUrl`).
 - Remote image sizing goes through `src/lib/remote-size.ts` (cached + retried)
   from `WpImage.astro`; never use `<Image inferSize>` directly — one 429 there
   fails the build. Unmeasurable images fall back to a plain `<img>`.
