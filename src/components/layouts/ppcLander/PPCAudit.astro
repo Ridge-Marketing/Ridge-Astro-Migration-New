@@ -42,19 +42,19 @@ const imageAlt = resolved?.alt_text || ''
                 {heading &&
                     <h2
                         set:html={parser(heading)}
-                        class={`${theme.text.H5} text-black text-center md:text-left`}
+                        class={`${theme.text.H5} text-black text-left`}
                     />
                 }
                 {subHeading &&
                     <p
                         set:html={parser(subHeading)}
-                        class={`${theme.text.H4} text-black mb-8 text-center md:text-left`}
+                        class={`${theme.text.H4} text-black mb-8 text-left`}
                     />
                 }
                 {body &&
                     <div
                         set:html={parser(body)}
-                        class="font-basic-sans text-[1.3125rem] leading-[2rem] text-black xl:max-w-[535px] text-center md:text-left"
+                        class="font-basic-sans text-[1.3125rem] leading-[2rem] text-black xl:max-w-[535px] text-left"
                     />
                 }
                 {list && list.length > 0 &&
