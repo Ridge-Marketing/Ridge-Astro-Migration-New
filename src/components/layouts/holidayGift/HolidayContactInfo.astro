@@ -1,0 +1,31 @@
+---
+/**
+ * Holiday Gift — contact info (ACF `contact_info`, a WYSIWYG string over REST:
+ * `<h2>Questions?</h2>Contact: <a …>`).
+ *
+ * Theme styles reach the CMS markup through child selectors: h2 → theme.text.H2,
+ * the wrapper itself → theme.text.P_STD (so text WP didn't wrap in a <p> gets it
+ * too, and <p>s inherit it). The [&_h2]: classes are spelled out because
+ * Tailwind can't see classes built at runtime — keep them in step with
+ * theme.text.H2 in src/lib/theme.ts.
+ */
+import Container from "@/components/global/Container.astro";
+import { theme } from "@/lib/theme";
+
+interface Props {
+  data: string;
+}
+
+const { data } = Astro.props
+
+const h2Styles = '[&_h2]:font-stratos [&_h2]:uppercase [&_h2]:font-bold [&_h2]:text-50px [&_h2]:leading-H2-H3 [&_h2]:mb-4';
+const pStyles  = '[&_p]:mb-5 [&_p:last-child]:mb-0';
+const extras   = '[&_a]:underline [&_a]:hover:text-rm-green [&_strong]:font-bold';
+---
+{data &&
+    <section class="pb-16 lg:pb-20 text-center">
+        <Container container="default">
+            <div class={`${theme.text.P_STD} text-rm-black ${h2Styles} ${pStyles} ${extras}`} set:html={data} />
+        </Container>
+    </section>
+}

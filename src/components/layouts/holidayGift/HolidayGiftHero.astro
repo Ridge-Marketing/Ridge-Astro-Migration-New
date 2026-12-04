@@ -1,0 +1,61 @@
+---
+import Container from "@/components/global/Container.astro";
+import { theme } from "@/lib/theme";
+import { getMediaById } from "@/lib/wp-client";
+import WpImage from "@/components/global/WpImage.astro";
+
+interface Props {
+  data :{
+    desktop_image : number,
+    mobile_image : number,
+    text: string
+  };
+}
+
+const { data }             = Astro.props;
+const desktop_image        = data.desktop_image;
+const mobile_image         = data.mobile_image;
+const text                 = data.text;
+let image_data             = []
+let wp_desktop_image;
+let wp_mobile_image;
+
+if (desktop_image && mobile_image) {
+    wp_desktop_image  = await getMediaById(desktop_image)
+    wp_mobile_image   = await getMediaById(mobile_image)
+
+    if (wp_desktop_image) {
+        image_data.push(wp_desktop_image)
+    }
+    if(wp_mobile_image){
+        image_data.push(wp_mobile_image)
+    }
+}
+---
+<section class="relative">
+    {wp_desktop_image && 
+        <WpImage 
+            src={wp_desktop_image.source_url} 
+            width={wp_desktop_image.width} 
+            height={wp_desktop_image.height} 
+            class={`z-0 relative hidden md:block`}
+        />
+    }
+    {wp_mobile_image && 
+        <WpImage 
+            src={wp_mobile_image.source_url} 
+            width={wp_mobile_image.width} 
+            height={wp_mobile_image.height} 
+            class={`z-0 relative block md:hidden`}
+        />
+    }
+    <div class="container mx-auto">
+        {/* Mobile (below md, same switch as the hero images): centered in a
+            translucent box (Figma mobile node 11424:3738). Desktop unchanged. */}
+        <div class="!absolute top-1/2 -translate-y-1/2 z-10 max-md:inset-x-6 max-md:flex max-md:justify-center">
+            {text &&
+                <h1 class={`${theme.text.HERO} text-white max-md:bg-[rgba(0,18,23,0.5)] max-md:w-full max-md:max-w-[340px] max-md:min-h-[138px] max-md:flex max-md:items-center max-md:justify-center max-md:text-center max-md:px-4 max-md:py-4 max-md:!text-50px max-md:!leading-[0.995]`} set:html={text}/>
+            }
+        </div>
+    </div>
+</section>

@@ -1,0 +1,25 @@
+---
+import HolidayGiftHero from './HolidayGiftHero.astro';
+import HolidayGiftForm from './HolidayGiftForm.astro';
+import HolidayGiftPeople from './HolidayGiftPeople.astro';
+import HolidayGiftSizeChart from './HolidayGiftSizeChart.astro';
+import HolidayContactInfo from './HolidayContactInfo.astro';
+
+interface Props {
+  acf: any;
+}
+
+const { acf }    = Astro.props;
+const hero       = acf.hero ? acf.hero : null
+const form       = acf.form ? acf.form : null
+const gallery    = acf.gallery ? acf.gallery : null
+const sizeChart  = acf.size_chart ? acf.size_chart : null
+const contact_info = acf.contact_info ? acf.contact_info : null
+---
+<div>
+  {hero && <HolidayGiftHero data={hero}/>}
+  {form && <HolidayGiftForm data={form} />}
+  {gallery && <HolidayGiftPeople data={gallery} />}
+  {sizeChart && <HolidayGiftSizeChart data={sizeChart} />}
+  {contact_info && <HolidayContactInfo data={contact_info} />}
+</div>

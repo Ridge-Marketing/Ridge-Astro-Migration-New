@@ -1,0 +1,144 @@
+---
+/**
+ * Holiday Gift — "Size medium shown on different people" photo strip.
+ * ACF: gallery.intro (wysiwyg), gallery.gallery (media IDs over REST).
+ *
+ * Desktop: one row of 6. Mobile/tablet: 3 across, rows separated by white
+ * (Figma "Holiday Lander 2026 (Mobile) v1"). Each photo opens a lightbox
+ * (same look as ImageGalleryModal in FeaturedProjectsGridDev) driven by the
+ * inline script below; full-size images are lazy, so they only load once the
+ * lightbox shows them.
+ */
+import Container from "@/components/global/Container.astro";
+import WpImage from "@/components/global/WpImage.astro";
+import { getMediaById } from "@/lib/wp-client";
+
+interface Props {
+  data: {
+    intro:   string,
+    gallery: Array<number>
+  };
+}
+
+interface MediaImage {
+  source_url: string;
+  alt_text:   string;
+  width?:     number;
+  height?:    number;
+}
+
+const { data }               = Astro.props
+const intro                  = data.intro ? data.intro : null
+const images: MediaImage[]   = (
+    await Promise.all((data.gallery ?? []).map(id => getMediaById(id)))
+).filter(Boolean)
+const hasMany                = images.length > 1
+---
+<section class="pt-16 lg:pt-[70px]">
+    <Container container="default">
+        {intro &&
+            <div class="font-basic-sans font-semibold text-[32px] leading-[36px] text-rm-grey text-center mb-5 max-w-[320px] lg:max-w-none mx-auto" set:html={intro} />
+        }
+        {images.length > 0 &&
+            <div data-people-gallery>
+                <div class="grid grid-cols-3 lg:grid-cols-6 gap-y-[26px] lg:gap-y-0">
+                    {images.map((img, i) => (
+                        <button
+                            type="button"
+                            data-open={i}
+                            aria-haspopup="dialog"
+                            aria-label={`Enlarge photo ${i + 1}${img.alt_text ? `: ${img.alt_text}` : ''}`}
+                            class="group relative block bg-[#dfe3e4] overflow-hidden cursor-zoom-in"
+                        >
+                            <WpImage
+                                src={img.source_url}
+                                width={img.width}
+                                height={img.height}
+                                alt={img.alt_text}
+                                sizes="(max-width: 1024px) 33vw, 215px"
+                                class="w-full h-[168px] sm:h-[260px] lg:h-[306px] object-cover transition-transform duration-300 group-hover:scale-105"
+                            />
+                        </button>
+                    ))}
+                </div>
+
+                {/* Lightbox */}
+                <div data-lightbox role="dialog" aria-modal="true" aria-label="Photo viewer" class="fixed inset-0 z-50 hidden items-center justify-center">
+                    <div class="absolute inset-0 bg-black/80 backdrop-blur-sm" data-close aria-hidden="true"></div>
+                    <div class="relative z-10 w-[95%] md:w-3/4 lg:w-[60%] max-h-[90vh] flex flex-col">
+                        <button type="button" data-close class="absolute -top-12 right-0 text-white p-2 z-20 cursor-pointer" aria-label="Close photo viewer">
+                            <svg width="26" height="24" viewBox="0 0 26 24" fill="none" aria-hidden="true">
+                                <path d="M2 2L23.1852 22" stroke="#F1F5F5" stroke-width="3" stroke-linecap="round" />
+                                <path d="M24 2L2.81482 22" stroke="#F1F5F5" stroke-width="3" stroke-linecap="round" />
+                            </svg>
+                        </button>
+                        {images.map((img, i) => (
+                            <div data-lightbox-slide={i} class="hidden">
+                                {/* Never wider/taller than the upload (no blurry upscaling) */}
+                                <WpImage
+                                    src={img.source_url}
+                                    width={img.width}
+                                    height={img.height}
+                                    alt={img.alt_text}
+                                    sizes="(max-width: 767px) 95vw, 60vw"
+                                    class="block mx-auto w-auto h-auto max-w-full max-h-[80vh] object-contain bg-[#dfe3e4]"
+                                />
+                            </div>
+                        ))}
+                        {hasMany &&
+                            <div class="flex justify-center items-center gap-4 mt-4">
+                                <button type="button" data-prev class="text-white bg-black/50 px-4 py-2 cursor-pointer" aria-label="Previous photo">←</button>
+                                <span data-counter class="text-white font-basic-sans" aria-live="polite"></span>
+                                <button type="button" data-next class="text-white bg-black/50 px-4 py-2 cursor-pointer" aria-label="Next photo">→</button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </Container>
+</section>
+
+<script>
+    document.querySelectorAll<HTMLElement>('[data-people-gallery]').forEach((root) => {
+        const box     = root.querySelector<HTMLElement>('[data-lightbox]')!;
+        const slides  = box.querySelectorAll<HTMLElement>('[data-lightbox-slide]');
+        const counter = box.querySelector<HTMLElement>('[data-counter]');
+        let current   = 0;
+        let opener: HTMLElement | null = null;
+
+        const show = (i: number) => {
+            current = (i + slides.length) % slides.length;
+            slides.forEach((s, n) => s.classList.toggle('hidden', n !== current));
+            if (counter) counter.textContent = `${current + 1} / ${slides.length}`;
+        };
+
+        const open = (i: number, trigger: HTMLElement) => {
+            opener = trigger;
+            show(i);
+            box.classList.replace('hidden', 'flex');
+            document.body.classList.add('overflow-hidden');
+            box.querySelector<HTMLElement>('button[data-close]')?.focus();
+        };
+
+        const close = () => {
+            box.classList.replace('flex', 'hidden');
+            document.body.classList.remove('overflow-hidden');
+            opener?.focus();
+        };
+
+        root.querySelectorAll<HTMLElement>('[data-open]').forEach((btn) =>
+            btn.addEventListener('click', () => open(Number(btn.dataset.open), btn))
+        );
+        box.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', close));
+        box.querySelector('[data-prev]')?.addEventListener('click', () => show(current - 1));
+        box.querySelector('[data-next]')?.addEventListener('click', () => show(current + 1));
+
+        document.addEventListener('keydown', (e) => {
+            if (box.classList.contains('hidden')) return;
+            if (e.key === 'Escape')     close();
+            if (e.key === 'ArrowRight') show(current + 1);
+            if (e.key === 'ArrowLeft')  show(current - 1);
+        });
+    });
+</script>

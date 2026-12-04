@@ -1,0 +1,119 @@
+---
+/**
+ * Holiday Gift — intro, product gallery and order form
+ * (Figma "Holiday Lander 2026 (Desktop) v1": Intro + Form).
+ * ACF: form.intro (wysiwyg), form.gallery (media IDs over REST).
+ * The gallery is static markup switched by a small inline script; the order
+ * form is the global FormHolidayGift island.
+ */
+import Container from "@/components/global/Container.astro";
+import { getMediaById } from "@/lib/wp-client";
+import WpImage from "@/components/global/WpImage.astro";
+import { theme } from "@/lib/theme";
+import FormHolidayGift from "@/components/global/FormHolidayGift";
+
+interface Props {
+  data :{
+    intro: string,
+    gallery: Array<number>
+  };
+}
+
+// Shape returned by getMediaById()
+interface MediaImage {
+  source_url: string;
+  alt_text:   string;
+  mime_type:  string;
+  width?:     number;
+  height?:    number;
+}
+
+const { data }               = Astro.props
+const intro                  = data.intro ? data.intro : null
+const gallery                = data.gallery ? data.gallery : null
+const images: MediaImage[]   = (
+    await Promise.all((gallery ?? []).map(id => getMediaById(id)))
+).filter(Boolean)
+const hasMany                = images.length > 1
+---
+<section>
+    <Container container="default">
+        {intro &&
+            <div class={`${theme.text.H4_LTE} lg:!text-40px lg:!leading-[1.1] text-rm-blog-blue text-center py-12 lg:py-20 max-w-[1255px] mx-auto`} set:html={intro} />
+        }
+        <div class="grid gap-12 lg:grid-cols-[572fr_625fr] lg:gap-[86px] items-start">
+            {images.length > 0 &&
+                <div data-holiday-gallery>
+                    <div class="relative aspect-square overflow-hidden bg-[#dfe3e4]">
+                        {images.map((img, i) => (
+                            <div data-slide class:list={['absolute inset-0', i !== 0 && 'hidden']}>
+                                <WpImage
+                                    src={img.source_url}
+                                    width={img.width}
+                                    height={img.height}
+                                    alt={img.alt_text}
+                                    sizes="(max-width: 1024px) 100vw, 572px"
+                                    loading={i === 0 ? 'eager' : 'lazy'}
+                                    class="w-full h-full object-cover"
+                                />
+                            </div>
+                        ))}
+                        {hasMany && <>
+                            <button type="button" data-prev aria-label="Previous image" class="absolute left-[3.5%] top-1/2 -translate-y-1/2 p-2 cursor-pointer">
+                                <img src="/images/holiday/gallery-arrow.svg" alt="" width="39" height="51" class="rotate-180" />
+                            </button>
+                            <button type="button" data-next aria-label="Next image" class="absolute right-[3.5%] top-1/2 -translate-y-1/2 p-2 cursor-pointer">
+                                <img src="/images/holiday/gallery-arrow.svg" alt="" width="39" height="51" />
+                            </button>
+                        </>}
+                    </div>
+                    {hasMany &&
+                        <div class="grid grid-cols-6 gap-2 sm:gap-[14px] mt-5">
+                            {images.map((img, i) => (
+                                <button
+                                    type="button"
+                                    data-thumb={i}
+                                    aria-label={`Show image ${i + 1}`}
+                                    aria-current={i === 0 ? 'true' : undefined}
+                                    class="aspect-square overflow-hidden bg-[#dfe3e4] cursor-pointer outline-2 outline-offset-2 outline-transparent aria-[current=true]:outline-rm-green"
+                                >
+                                    <WpImage
+                                        src={img.source_url}
+                                        width={img.width}
+                                        height={img.height}
+                                        alt=""
+                                        sizes="105px"
+                                        class="w-full h-full object-cover"
+                                    />
+                                </button>
+                            ))}
+                        </div>
+                    }
+                </div>
+            }
+            <div class="bg-[#f6f8ef] shadow-[0_0_10px_rgba(0,0,0,0.2)] px-6 py-8 sm:px-12 sm:pt-[30px] sm:pb-12">
+                <h2 class="font-basic-sans font-semibold text-[32px] sm:text-40px leading-tight text-rm-blog-blue">Claim Your Heated Vest</h2>
+                <p class="font-basic-sans font-bold italic text-[20px] sm:text-[24px] leading-normal text-rm-grey mt-1">Order by December 11, 2026</p>
+                <FormHolidayGift client:visible />
+            </div>
+        </div>
+    </Container>
+</section>
+
+<script>
+    document.querySelectorAll<HTMLElement>('[data-holiday-gallery]').forEach((root) => {
+        const slides = root.querySelectorAll<HTMLElement>('[data-slide]');
+        const thumbs = root.querySelectorAll<HTMLElement>('[data-thumb]');
+        let current  = 0;
+
+        const show = (i: number) => {
+            current = (i + slides.length) % slides.length;
+            slides.forEach((s, n) => s.classList.toggle('hidden', n !== current));
+            thumbs.forEach((t, n) => t.setAttribute('aria-current', String(n === current)));
+        };
+
+        root.querySelector('[data-prev]')?.addEventListener('click', () => show(current - 1));
+        root.querySelector('[data-next]')?.addEventListener('click', () => show(current + 1));
+        thumbs.forEach((t, n) => t.addEventListener('click', () => show(n)));
+    });
+</script>

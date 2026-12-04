@@ -10,6 +10,7 @@ import PortfolioHeader from '@/components/layouts/PortfolioHeader.astro';
 import PageHeaderResponsive from '@/components/layouts/PageHeaderResponsive.astro';
 import Container from '@/components/global/Container.astro';
 import AuditLanderWrapper from '@/components/layouts/auditLander/AuditLanderWrapper.astro';
+import HolidayGiftLanderWrapper from '@/components/layouts/holidayGift/HolidayGiftLanderWrapper.astro';
 import { getPages, getGlobalSettings, extractPath, transformKeys } from '@/lib/wp-client';
 
 export async function getStaticPaths() {
@@ -82,6 +83,8 @@ const is404             = title === '404';
 // /visibility-audit/ is the AI Audit lander (Gatsby: page.js renders only
 // AuditLanderWrapper, sticky header) — "AI Audit" ACF group on the page's REST acf
 const aiAudit         = uri === '/visibility-audit/' && page.acf?.hero ? page.acf : null;
+const holidayGift     = uri === '/holiday-gift/' ? page.acf : null;
+const oneOff          = (aiAudit || holidayGift) ? true : false;
 
 // Accent colors
 const accentColor     = page.acf?.accent_color || '#A9CF38';
@@ -104,13 +107,20 @@ if (title === 'Portfolio' && portfolioHeader && Object.keys(portfolioHeader).len
 <Layout
   seo={seo}
   favicon={favicon}
-  headerColor={aiAudit ? 'black' : headerColor}
-  headerPosition={aiAudit ? 'sticky' : undefined}
+  headerColor={oneOff ? 'black' : headerColor}
+  headerPosition={oneOff ? 'sticky' : undefined}
   accentColor={accentColor}
   secondaryColor={secondaryColor}
 >
-  {aiAudit ? (
-    <AuditLanderWrapper acf={aiAudit} />
+  {oneOff ? (
+    <>
+      {holidayGift &&
+        <HolidayGiftLanderWrapper acf={holidayGift}/>
+      }
+      {aiAudit && 
+        <AuditLanderWrapper acf={aiAudit} />
+      }
+    </>
   ) : (<>
   {pageHeaderResponsive && (
     <PageHeaderResponsive layoutData={pageHeaderResponsive} />

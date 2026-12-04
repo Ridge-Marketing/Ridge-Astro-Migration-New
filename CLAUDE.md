@@ -7,6 +7,9 @@ Deployed on Netlify.
 - Gatsby source (reference only): `~/Documents/GitHub/Ridge`
   - Layouts: `Ridge/src/layouts/layouts/` (+ `auditLander/`, `ppcLander/` subdirs)
   - API functions: `Ridge/src/api/`
+- WordPress theme (ACF definitions live here):
+  `~/Local Sites/ridge-marketing-2022/app/public/wp-content/themes/headless`
+  — see "ACF field groups" below.
 - This repo was re-created 2026-06-11 after `.env` leaked into the old repo's
   history. `Ridge-Astro-Migration-OLD-HISTORY-CONTAINS-SECRETS.git` is archived
   and superseded; never push from it.
@@ -32,6 +35,7 @@ Secrets are read at request time via `getSecret()` from `astro:env/server`
 | `SENDGRID_API_KEY` | All `sendgrid-*` form endpoints                       |
 | `WP_SHEET_URL`     | Google Sheet logging endpoint                         |
 | `VERIFY_GATSBY`    | Shared secret for the sheet endpoint                  |
+| `HOLIDAY_EMAILS`   | JSON array of emails allowed to order on `/holiday-gift/` |
 
 `SENDGRID_API_KEY`, `WP_AUTH` and `VERIFY_GATSBY` were exposed in the old repo
 and must be rotated. There is no `.env.example` in this repo yet.
@@ -145,6 +149,44 @@ src/
   `snakeToCamel` collapses `__` → `_` first (keys like `component__button`).
   `FlexibleLayouts.astro` runs this on each block's content/settings, so layout
   components see `layoutContent.imagePosition`, not `image_position`.
+
+### ACF field groups (where they're defined)
+
+Defined as ACF Local JSON in the WP theme (a Local by Flywheel site, not a
+git repo): `~/Local Sites/ridge-marketing-2022/app/public/wp-content/themes/headless/acf-json/group_*.json`.
+Read a group's JSON for the authoritative field names, types and choices
+instead of guessing from REST output.
+
+| File                        | Group                        | Location            |
+| --------------------------- | ---------------------------- | ------------------- |
+| `group_61796b6635ff4`       | Flexible Layouts (`acf.layouts`) | page, service, project, lander |
+| `group_617958a233e77`       | Layouts & Components Master  | post (clone source) |
+| `group_629a5cea1876d`       | Page Settings                | page                |
+| `group_62cc70b8d6ca0`       | Page Header                  | page, lander, …     |
+| `group_phresponsive001`     | Page Header Responsive       | page, lander        |
+| `group_62ab58f986c10`       | Home Hero (old)              | front_page          |
+| `group_homehero2026`        | Home Hero 2026               | page 9630           |
+| `group_62ac88fe2a971`       | Global Settings              | options page        |
+| `group_62ac8ac0a459f`       | Services Page Header         | service             |
+| `group_62ac9e8040e9d` / `group_62aca0e359a28` | Project Information / Header | project |
+| `group_63a5e4bdb378d` / `group_63ab141beb68f` | Portfolio Project / Header | portfolio |
+| `group_62ac837ec8336`       | Reviews Fields               | review              |
+| `group_62bdc4d45a38a`       | Menu Items                   | nav menu items      |
+| `group_62fd1460101db`       | Users                        | users               |
+| `group_66350f076e5b3`       | Blog Fields                  | post                |
+| `group_68e564368f4e5`       | Landing Pages (REST off)     | lander              |
+| `group_69446878313aa`       | PPC 2026                     | lander 7895         |
+| `group_6989ffe558d3f`       | PPC 2026 (CMO Focus)         | lander 8465         |
+| `group_6984afb3574b1`       | AI Audit                     | 8212, 8682          |
+| `group_6b11b5f3195ae`       | HOLIDAY GIFT ORDER FORM (no fields yet) | page 10319 (`/holiday-gift/`) |
+
+- `functions.php` (theme) has the `acf/load_field_group` filter that forces
+  `show_in_rest` on AI Audit and PPC 2026, plus the `/wp-json/options/all`
+  route and the `acf` REST field on `nav_menu_item`.
+- `inc/mcp-acf-sync.php` registers MCP abilities `rm/sync-acf` (import
+  acf-json into the DB), `rm/acf-dedupe`, `rm/acf-cleanup-fields`,
+  `rm/layouts-audit`. Editing a JSON file locally doesn't change production
+  until it's deployed and synced.
 
 ### WP REST data shape / gotchas
 
@@ -393,7 +435,8 @@ of most "content is narrower than production" bugs.
 
 All in `src/pages/api/`, `prerender = false`, named `*.json.ts`:
 `sendgrid-basic-contact`, `sendgrid-careers`, `sendgrid-cta-contact`,
-`sendgrid-seo-popup`, `sendgrid-landers`, `sendgrid-ppc-hero`, `google-sheet`.
+`sendgrid-seo-popup`, `sendgrid-landers`, `sendgrid-ppc-hero`,
+`sendgrid-holiday-gift`, `google-sheet`.
 
 - **Google Sheet logging**: every form (incl. SeoPopup) POSTs `{message}` to
   `/api/google-sheet.json` before its SendGrid call (non-blocking, Gatsby
@@ -412,6 +455,35 @@ All in `src/pages/api/`, `prerender = false`, named `*.json.ts`:
   `netlify.toml`; a stale one previously hijacked every form POST.
 
 ---
+
+## Holiday Gift page (`/holiday-gift/`, page 10319)
+
+`[...slug].astro` renders `components/layouts/holidayGift/HolidayGiftLanderWrapper.astro`
+instead of the page header + layouts (sticky black header, like
+`/visibility-audit/`). The page is **private** in WP, so its `acf` only comes
+back on authenticated requests. ACF groups: `hero`, `form` (intro +
+product gallery), `gallery` (people photo strip), `size_chart` (image + text).
+Design: Figma "Holiday Lander 2026 (Desktop) v1" (node 11424:2647).
+
+- Product gallery = static `WpImage`s switched by an inline script; the order
+  form is `global/FormHolidayGift.tsx`, built like the other `Form*.tsx`
+  islands (FormFields, error box, shared button). Sizes 3XS–5XL are hardcoded
+  to match the chart. Invite links prefill name/email:
+  `/holiday-gift/?email=…&full_name=…` (`setValue` in a `useEffect`, plus
+  `filled` to keep the labels up — same as FormLander2026's prefill).
+- Only emails in `HOLIDAY_EMAILS` (env, JSON array:
+  `HOLIDAY_EMAILS='["a@x.com","b@y.com"]'` in `.env`, no outer quotes in
+  Netlify) can order; the endpoint answers others `403 { notApproved }` and
+  the form says so. Checked before anything is logged.
+- People strip (`HolidayGiftPeople.astro`): 3 across below `lg` (Figma
+  mobile node 11424:3601), 6 across on desktop; each photo opens an
+  inline-script lightbox styled like `ImageGalleryModal`. Lightbox images are
+  capped at their natural size — the uploads are only ~450×612.
+- Approved orders log to the Google Sheet with `type: 'holiday-gift'` → the theme's
+  `ridge_google_sheet_connect` writes them to the "Holiday Gift Orders" tab
+  (or `SHEET_NAME_HOLIDAY` if defined). Then
+  `/api/sendgrid-holiday-gift.json` sends a plain (template-less) email to
+  `RECIPIENTS` in that file.
 
 ## PPC landers
 
@@ -547,6 +619,9 @@ GridDev), WebDesignApproach (empty in Gatsby too), QuotesPpc.
   infinite loop).
 - `FlexibleMedia` Vimeo builds an iframe on first click (no
   `@u-wave/react-vimeo`).
+- Islands not hydrating in dev (`jsxDEV is not a function`, "Failed to fetch
+  dynamically imported module") = stale Vite dep cache. Editing `.env`
+  restarts the server and triggers it; restart with `npm run devFresh`.
 - If you see "Failed to resolve import 'lottie-web'", run `npm install`
   (used by `VerticalSlider.astro` and `FlexibleMedia.astro`).
 

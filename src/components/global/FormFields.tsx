@@ -24,6 +24,8 @@ interface BaseFieldProps {
   bg?: 'white';
   /** Value set programmatically (e.g. setValue prefill) — keeps the label up */
   filled?: boolean;
+  /** Initial value for the field (uncontrolled — the user can still edit it) */
+  prefilled?: string;
 }
 
 // Literal class names (Tailwind can't see `text-rm-${color}`)
@@ -71,18 +73,19 @@ function fieldClasses(name: string, errors: FieldErrors, textColor?: TextColor, 
   return `${bg === 'white' ? boxedField : ''} relative w-full ${theme.forms.INPUT} ${theme.text.P_STD} bg-transparent ${borderClass(textColor)} ${textClass(textColor)} focus:border-rm-green focus:outline-none ${errors[name] ? 'border-b-[#EA0000]' : ''}`;
 }
 
-export function Input({ type = 'text', name, label, register, errors, required = false, textColor, fontWeight, bg, filled = false }: BaseFieldProps & { type?: string }) {
+export function Input({ type = 'text', name, label, register, errors, required = false, textColor, fontWeight, bg, filled = false, prefilled }: BaseFieldProps & { type?: string }) {
   const id                            = `${useId()}-${name}`;
   const { isFocused, onFocus, onBlur } = useFloatingLabel();
   const field                         = register(name, { required, onBlur });
-  const active                        = isFocused || filled;
+  const active                        = isFocused || filled || !!prefilled;
 
   return (
     <>
       <TopLabel id={id} label={label} active={active} textColor={textColor} />
       <span className="relative block">
         <InnerLabel label={label} active={active} fontWeight={fontWeight} bg={bg} />
-        <input id={id} type={type} {...field} onFocus={onFocus} className={fieldClasses(name, errors, textColor, bg)} />
+        {/* defaultValue, not value: a fixed value would make the field read-only */}
+        <input id={id} type={type} {...field} onFocus={onFocus} className={fieldClasses(name, errors, textColor, bg)} defaultValue={prefilled} />
         {errors[name] && <span className={errorText}>This field is required</span>}
       </span>
     </>
