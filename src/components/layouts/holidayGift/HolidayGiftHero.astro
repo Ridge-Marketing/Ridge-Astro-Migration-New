@@ -6,6 +6,7 @@ import WpImage from "@/components/global/WpImage.astro";
 
 interface Props {
   data :{
+    large_desktop?: number,
     desktop_image : number,
     mobile_image : number,
     text: string
@@ -13,16 +14,21 @@ interface Props {
 }
 
 const { data }             = Astro.props;
+const large_desktop        = data.large_desktop;
 const desktop_image        = data.desktop_image;
 const mobile_image         = data.mobile_image;
 const text                 = data.text;
 let image_data             = []
+let wp_large_image;
 let wp_desktop_image;
 let wp_mobile_image;
 
 if (desktop_image && mobile_image) {
-    wp_desktop_image  = await getMediaById(desktop_image)
-    wp_mobile_image   = await getMediaById(mobile_image)
+    [wp_large_image, wp_desktop_image, wp_mobile_image] = await Promise.all([
+        large_desktop ? getMediaById(large_desktop) : null,
+        getMediaById(desktop_image),
+        getMediaById(mobile_image),
+    ])
 
     if (wp_desktop_image) {
         image_data.push(wp_desktop_image)
@@ -33,12 +39,22 @@ if (desktop_image && mobile_image) {
 }
 ---
 <section class="relative">
+    {/* 1920px+ swaps to large_desktop (optional — without it, desktop stays) */}
+    {wp_large_image &&
+        <WpImage
+            src={wp_large_image.source_url}
+            width={wp_large_image.width}
+            height={wp_large_image.height}
+            sizes="100vw"
+            class={`z-0 relative hidden min-[1920px]:block w-full h-auto max-h-[1077px] object-cover`}
+        />
+    }
     {wp_desktop_image && 
         <WpImage 
             src={wp_desktop_image.source_url} 
             width={wp_desktop_image.width} 
             height={wp_desktop_image.height} 
-            class={`z-0 relative hidden md:block`}
+            class={`z-0 relative hidden md:block w-full h-auto ${wp_large_image ? 'min-[1920px]:hidden' : ''}`}
         />
     }
     {wp_mobile_image && 
@@ -46,7 +62,7 @@ if (desktop_image && mobile_image) {
             src={wp_mobile_image.source_url} 
             width={wp_mobile_image.width} 
             height={wp_mobile_image.height} 
-            class={`z-0 relative block md:hidden`}
+            class={`z-0 relative block md:hidden w-full h-auto`}
         />
     }
     <div class="container mx-auto">
