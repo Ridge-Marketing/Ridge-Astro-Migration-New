@@ -83,12 +83,12 @@ const hasCard = !!(card.heading || cardBody || imageUrl || imageMobileUrl);
           </div>
           {imageMobileUrl && (
             <div class="lg:hidden">
-              <WpImage src={imageMobileUrl} alt={imageMobileAlt} class="w-full h-full min-h-[260px] object-cover" />
+              <WpImage src={imageMobileUrl} alt={imageMobileAlt} divHeight="h-full" class="w-full h-full min-h-[260px] object-cover" />
             </div>
           )}
           {imageUrl && (
             <div class={imageMobileUrl ? 'hidden lg:block' : ''}>
-              <WpImage src={imageUrl} alt={imageAlt} class="w-full h-full min-h-[260px] lg:min-h-full object-cover" />
+              <WpImage src={imageUrl} alt={imageAlt} divHeight="h-full" class="w-full h-full min-h-[260px] lg:min-h-full object-cover" />
             </div>
           )}
         </div>
