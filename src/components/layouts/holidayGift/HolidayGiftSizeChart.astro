@@ -1,7 +1,8 @@
 ---
 /**
  * Holiday Gift — size chart image + product description.
- * ACF: size_chart.chart (image), size_chart.text (wysiwyg).
+ * ACF: size_chart.chart (image), size_chart.chart_subtext (textarea, shown
+ * under the chart), size_chart.text (wysiwyg).
  */
 import Container from "@/components/global/Container.astro";
 import WpImage from "@/components/global/WpImage.astro";
@@ -9,28 +10,37 @@ import { resolveImage } from "@/lib/wp-client";
 
 interface Props {
   data: {
-    chart: number | string | Record<string, any>,
-    text:  string
+    chart:          number | string | Record<string, any>,
+    chart_subtext?: string,
+    text:           string
   };
 }
 
 const { data } = Astro.props
 const chart    = await resolveImage(data.chart)
+const subtext  = data.chart_subtext?.trim() || null
 const text     = data.text ? data.text : null
 ---
-{(chart || text) &&
-    <section class="pt-16 lg:pt-[86px] pb-16 lg:pb-[129px]">
+{(chart || subtext || text) &&
+    <section id="chart" class="pt-16 lg:pt-[86px] pb-16 lg:pb-[129px]">
         <Container container="default">
             <div class="grid gap-12 lg:grid-cols-[572fr_625fr] lg:gap-[86px]">
-                {chart &&
-                    <WpImage
-                        src={chart.source_url}
-                        width={chart.width}
-                        height={chart.height}
-                        alt={chart.alt_text || 'Size chart (unit: inches)'}
-                        sizes="(max-width: 1024px) 100vw, 572px"
-                        class="w-full h-auto"
-                    />
+                {(chart || subtext) &&
+                    <div>
+                        {chart &&
+                            <WpImage
+                                src={chart.source_url}
+                                width={chart.width}
+                                height={chart.height}
+                                alt={chart.alt_text || 'Size chart (unit: inches)'}
+                                sizes="(max-width: 1024px) 100vw, 572px"
+                                class="w-full h-auto"
+                            />
+                        }
+                        {subtext &&
+                            <small class="text-center mx-auto block mt-4 font-basic-sans font-light italic text-[15px] leading-snug lg:text-18px text-rm-black whitespace-pre-line" set:html={subtext} />
+                        }
+                    </div>
                 }
                 {text &&
                     <div class:list={['bg-rm-blog-blue/10 flex items-center px-8 py-10 lg:px-[72px]', !chart && 'lg:col-start-2']}>

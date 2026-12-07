@@ -40,13 +40,13 @@ function OrderRecap({ order, justPlaced }: { order: PlacedOrder; justPlaced: boo
     : null;
 
   return (
-    <div className="bg-rm-aqua text-white py-6 px-6 mt-3" role="status">
+    <div className="bg-rm-black text-white py-6 px-6 mt-3" role="status">
       <p className="font-basic-sans font-bold text-21px leading-28px">
         {justPlaced
           ? `Thank you${firstName ? `, ${firstName}` : ''}! Your order has been placed.`
           : `You've already placed your order${placedOn ? ` on ${placedOn}` : ''}.`}
       </p>
-
+      <p className='font-basic-sans'>Your vest will be shipped in early January.</p>
       <dl className="font-basic-sans text-18px leading-26px mt-4 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2">
         <dt className="font-bold">Size</dt>
         <dd>{order.size}</dd>
@@ -74,7 +74,7 @@ const btnBase =
 const btnStyle =
   'SOLID_GREEN_HOVER_DARK text-rm-black border-rm-green bg-rm-green hover:bg-rm-black hover:text-rm-white hover:border-rm-black';
 
-export default function FormHolidayGift({ classes = '', submitLabel = 'Place Order' }: FormHolidayGiftProps) {
+export default function FormHolidayGift({ classes = '', submitLabel = 'Get My Gift' }: FormHolidayGiftProps) {
   const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm();
   const [status, setStatus]                                                       = useState<string | false>(false);
   // The placed order (from this submit, or saved in localStorage on an earlier
@@ -194,7 +194,7 @@ export default function FormHolidayGift({ classes = '', submitLabel = 'Place Ord
         )}
 
         {/* Sliding-label fields (Gatsby FormFields) */}
-        <span className="mb-6 block"><Select register={register} errors={errors} required name="size" label="Size (see chart below)" options={SIZES} textColor="black" fontWeight="light" /></span>
+        <span className="mb-6 block"><Select register={register} errors={errors} required name="size" label="Size" options={SIZES} textColor="black" fontWeight="light" /></span>
         <span className="mb-6 block"><Input register={register} errors={errors} required type="text" name="name" label="Full Name" textColor="black" fontWeight="light" filled={nameFilled} /></span>
         <span className="mb-6 block"><Input register={register} errors={errors} required type="email" name="email" label="Email" textColor="black" fontWeight="light" filled={emailFilled} /></span>
         <span className="mb-6 block"><Input register={register} errors={errors} required type="text" name="address1" label="Shipping Address Line 1" textColor="black" fontWeight="light" /></span>

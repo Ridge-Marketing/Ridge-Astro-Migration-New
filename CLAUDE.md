@@ -462,7 +462,7 @@ All in `src/pages/api/`, `prerender = false`, named `*.json.ts`:
 instead of the page header + layouts (sticky black header, like
 `/visibility-audit/`). The page is **private** in WP, so its `acf` only comes
 back on authenticated requests. ACF groups: `hero`, `form` (intro +
-product gallery), `gallery` (people photo strip), `size_chart` (image + text).
+product gallery), `gallery` (people photo strip), `size_chart` (image, `chart_subtext` under it, text).
 Design: Figma "Holiday Lander 2026 (Desktop) v1" (node 11424:2647).
 
 - Product gallery = static `WpImage`s switched by an inline script; the order

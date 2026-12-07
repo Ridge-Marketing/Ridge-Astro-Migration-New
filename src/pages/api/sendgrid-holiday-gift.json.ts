@@ -74,13 +74,13 @@ export const POST: APIRoute = async ({ request }) => {
       body: JSON.stringify({
         personalizations: [
           {
-            // to: [{ email: 'aquincy@ridgemarketing.com', name: 'Andrea Quincy' }],
-            // cc: [
-            //   { email: 'rquincy@ridgemarketing.com', name: 'Rob Quincy' },
-            //   { email: 'dev@ridgemarketing.com', name: 'Developers' },
-            //   { email: 'chase@ridgemarketing.com', name: 'Chase' },
-            // ],
-            to: [{ email: 'dev@ridgemarketing.com', name: 'Dev' }],
+            to: [{ email: 'aquincy@ridgemarketing.com', name: 'Andrea Quincy' }],
+            cc: [
+              // { email: 'rquincy@ridgemarketing.com', name: 'Rob Quincy' },
+              { email: 'dev@ridgemarketing.com', name: 'Developers' },
+              // { email: 'chase@ridgemarketing.com', name: 'Chase' },
+            ],
+            // to: [{ email: 'dev@ridgemarketing.com', name: 'Dev' }],
           }
         ],
         subject: subject,
