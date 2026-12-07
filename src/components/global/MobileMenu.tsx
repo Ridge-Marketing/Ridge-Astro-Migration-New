@@ -86,7 +86,8 @@ function MenuItem({ navItem, setShowMenu }: MenuItemProps) {
                   {iconUrl && (
                     <img src={iconUrl} alt="" className="h-[40px] w-[40px] mr-5 block" />
                   )}
-                  {subLabel}
+                  {/* WP titles are HTML-encoded (&amp;, &#8217;) and may hold tags */}
+                  <span dangerouslySetInnerHTML={{ __html: subLabel }} />
                 </a>
               );
             })}
