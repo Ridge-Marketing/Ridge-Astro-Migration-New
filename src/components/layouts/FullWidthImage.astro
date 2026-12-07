@@ -46,7 +46,7 @@ const imgSize         = settings?.classes?.includes('image-sml') ? 'max-w-[950px
             <WpImage src={mobileImageUrl} alt={mobileAlt} responsive />
           </div>
           <div class="hidden md:block text-center">
-            <WpImage src={desktopImageUrl} alt={desktopAlt} class={content.imageClasses || ''} responsive />
+            <WpImage src={desktopImageUrl} alt={desktopAlt} class={`${content.imageClasses || ''} mx-auto`} responsive />
           </div>
         </>
       ) : desktopImageUrl ? (

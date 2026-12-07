@@ -497,8 +497,11 @@ input:-internal-autofill {
 /* ============================================
    Misc utility styles
    ============================================ */
+/* CMS class (FullWidthImage "image classes"). Unlayered, so it beats
+   preflight's img { max-width: 100% } — keep the 100% cap or a 960px-wide
+   image overflows its column below 960px (Venn diagram on /services/). */
 .max-960px {
-  @apply max-w-[960px];
+  max-width: min(960px, 100%);
 }
 
 /* Section backgroundColor "whiteToBlack" (theme.backgroundColor → bg-white-black) */
