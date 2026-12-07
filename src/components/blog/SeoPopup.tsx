@@ -110,7 +110,7 @@ export default function SeoPopup() {
         {step === 1 && (
           <>
             <div className="bg-[#1F9DA5] py-8 px-[3.5rem] flex items-center justify-center md:justify-start">
-              <h2 className="text-[26px] text-white text-center">
+              <h2 className="text-[26px] text-white text-center font-basic-sans font-bold">
                 How Does Your Website Perform?
               </h2>
             </div>
@@ -142,7 +142,7 @@ export default function SeoPopup() {
               <button
                 type="button"
                 onClick={() => setStep(2)}
-                className="border-2 border-[#A9CF38] bg-transparent text-black font-['Stratos'] text-[21px] font-normal leading-[28px] uppercase px-6 py-3 mt-8 hover:bg-[#A9CF38] hover:bg-opacity-10 w-full md:w-[44%]"
+                className="border-2 border-[#A9CF38] bg-transparent text-black font-['Stratos'] text-[21px] font-normal leading-[28px] uppercase px-6 py-3 mt-8 hover:bg-[#A9CF38]/10 w-full md:w-[44%]"
               >
                 Yes, I'm interested
               </button>
@@ -227,7 +227,7 @@ export default function SeoPopup() {
                 <button
                   type="submit"
                   disabled={status === 'processing'}
-                  className={`${status === 'processing' ? 'opacity-80' : ''} bg-[#A9CF38] text-black font-['Stratos'] text-[21px] font-normal leading-[28px] uppercase px-6 py-4 mt-4 hover:bg-[#A9CF38] hover:bg-opacity-10 w-full md:w-1/3`}
+                  className={`${status === 'processing' ? 'opacity-80' : ''} bg-[#A9CF38] text-black font-['Stratos'] text-[21px] font-normal leading-[28px] uppercase px-6 py-4 mt-4 hover:bg-[#A9CF38]/10 w-full md:w-1/3`}
                 >
                   {status === 'processing' ? 'Submitting...' : 'Submit'}
                 </button>
@@ -250,7 +250,7 @@ export default function SeoPopup() {
               <button
                 type="button"
                 onClick={closeModal}
-                className="mb-12 md:mb-0 border-2 border-[#A9CF38] bg-transparent text-black font-['Stratos'] text-[21px] font-normal leading-[28px] uppercase px-6 py-3 mt-10 hover:bg-[#A9CF38] hover:bg-opacity-10 w-[44%]"
+                className="mb-12 md:mb-0 border-2 border-[#A9CF38] bg-transparent text-black font-['Stratos'] text-[21px] font-normal leading-[28px] uppercase px-6 py-3 mt-10 hover:bg-[#A9CF38]/10 w-[44%]"
               >
                 Back to the blog
               </button>

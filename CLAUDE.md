@@ -425,6 +425,8 @@ of most "content is narrower than production" bugs.
   @source inline("bg-rm-green bg-rm-pale-grey text-rm-green text-rm-white");
   ```
 - `@custom-variant` names can't start with `-`. Use `max-lg`, not `-lg`.
+- `bg-opacity-*`, `border-opacity-*`, `text-opacity-*` don't exist in v4 (ported
+  Gatsby classes silently go solid). Use the slash form: `bg-black/70`.
 - **`hover:` only applies on devices that can hover** in v4 (wrapped in
   `@media (hover: hover)`); v3 applied it everywhere. Anything Gatsby revealed
   on hover (opacity-0 → 100) got iOS's "first tap = hover, second tap = click"

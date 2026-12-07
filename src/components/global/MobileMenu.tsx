@@ -50,7 +50,7 @@ function MenuItem({ navItem, setShowMenu }: MenuItemProps) {
       </div>
       {children.length > 0 && (
         <div className={`transition-all duration-300 ${subMenuOpen ? 'h-auto' : 'h-0 overflow-hidden'}`}>
-          <div className={`bg-white py-2 text-rm-black flex flex-col gap-6 pl-4 border-l border-rm-grey border-opacity-10 ${children.length > 6 ? 'md:grid md:grid-cols-2 gap-y-4 gap-x-6' : ''}`}>
+          <div className={`bg-white py-2 text-rm-black flex flex-col gap-6 pl-4 border-l border-rm-grey/10 ${children.length > 6 ? 'md:grid md:grid-cols-2 gap-y-4 gap-x-6' : ''}`}>
             {children.map((subItem: any, idx: number) => {
               const subLabel     = subItem.title?.rendered || subItem.title || '';
               const iconUrl      = subItem.acf?.icon?.url || '';
@@ -105,8 +105,8 @@ interface MobileMenuProps {
 
 export default function MobileMenu({ menuItems, setShowMenu }: MobileMenuProps) {
   return (
-    <div className="absolute top-full left-0 flex flex-col pt-6 min-h-screen md:w-full">
-      <div className="absolute top-0 left-0 w-full h-full bg-black bg-opacity-70"></div>
+    <div className="absolute top-full left-0 flex flex-col pt-6 min-h-screen w-full">
+      <div className="absolute top-0 left-0 w-full h-full bg-black/70"></div>
       <div className="container">
         <div className="relative py-4 px-6 bg-white text-black max-h-[80vh] overflow-scroll">
           {menuItems.map((navItem: any, index: number) => (
