@@ -6,7 +6,7 @@
  * then redirects to the thank-you page.
  * Replaces Gatsby's FormLander2026 from Forms.js
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { Input, PhoneInput, TextArea, Select, CheckboxGroup } from './FormFields';
 
@@ -46,6 +46,18 @@ export default function FormLander2026({
   const [status, setStatus]       = useState<string | false>(false);
   const [step, setStep]           = useState(1);
   const [savedData, setSavedData] = useState<any>({});
+  const firstRender               = useRef(true);
+
+  // Same as FormContactPage: step 2 is shorter, so after Continue bring the
+  // form wrapper (#landerForm, in PpcForm.astro) back into view on every step
+  // change, but not on the first render. Its scroll-mt clears the header.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    document.querySelector('#landerForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [step]);
 
   useEffect(() => {
     const params = new URLSearchParams(document.location.search);

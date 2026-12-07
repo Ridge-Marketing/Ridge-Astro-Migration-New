@@ -4,7 +4,7 @@
  * Step 2: Company Size, Company Revenue, Budget
  * Replaces Gatsby's FormContactPage from Forms.js
  */
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { Input, PhoneInput, TextArea, Select } from './FormFields';
 
@@ -23,6 +23,19 @@ export default function FormContactPage({ classes = '', submitLabel = 'Submit' }
   const [status, setStatus]       = useState<string | false>(false);
   const [step, setStep]           = useState(1);
   const [savedData, setSavedData] = useState<any>({});
+  const firstRender               = useRef(true);
+
+  // Step 2 is shorter than step 1, so after Continue the page can be left
+  // scrolled past the form. Bring the wrapper (#contactForm, in
+  // ContactFourSquare.astro) back into view on every step change, but not on
+  // the first render. Its scroll-mt clears the fixed header.
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    document.querySelector('#contactForm')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }, [step]);
 
   const saveData = (data: any) => {
     console.log('[FormContactPage] saveData called — step 1 valid', { data });

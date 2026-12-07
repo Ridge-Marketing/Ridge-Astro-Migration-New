@@ -127,9 +127,12 @@ const bottomHeadingMargin = isStack ? 'lg:mt-20' : '';
                 </span>
               )}
 
+              {/* Gatsby's IconTextBoxFlex: icon + number puts the icon in a 75px-wide
+                  box at its natural ratio; an icon alone gets 55px */}
               {!isNumber && iconUrl ? (
-                // <img src={iconUrl} alt={iconAlt} class="h-[80px] max-w-[75px] w-auto" />
-                <img src={iconUrl} alt={iconAlt} class="w-[55px] min-w-[55px] min-h-[55px] h-[55px]" />
+                feature === 'icon-number'
+                  ? <img src={iconUrl} alt={iconAlt} class="w-[75px] min-w-[75px] h-auto" />
+                  : <img src={iconUrl} alt={iconAlt} class="w-[55px] min-w-[55px] min-h-[55px] h-[55px]" />
               ) : null}
 
               {feature === 'icon-number' &&

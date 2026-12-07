@@ -315,6 +315,10 @@ export async function getStaticPaths() {
 - `Section` for the top-level wrap (padding, bg color, anchor IDs).
 - `Container` for width (`default | slim | mini | none`).
 - `parser(html)` on any text that may contain `[accent]`, `[b]`, `[h2]`, etc.
+- `WpImage` wraps the img in a `relative overflow-hidden` div (blur
+  placeholder). For an image that must fill its parent's height
+  (`h-full object-cover` in a grid/flex cell), pass `divHeight="h-full"` too,
+  or the img stops at its natural height (`StepsWithCard`, `BlogCardHome`).
 - `<WpImage src={...} alt={...} />` for resolved WP media in `.astro` files —
   defaults `quality=80`, widths `[400,800,1200,1600,3000]`,
   `sizes='(max-width: 640px) 100vw, (max-width: 1024px) 80vw, (max-width: 1600px) 1200px, 3000px'`.
