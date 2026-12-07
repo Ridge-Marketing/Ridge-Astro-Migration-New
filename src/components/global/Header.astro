@@ -2,7 +2,7 @@
 /**
  * Header component — static shell with React island for interactivity
  */
-import { getGlobalSettings, getMenuItems } from '@/lib/wp-client';
+import { getGlobalSettings, getMenuItems, convertCMSLink } from '@/lib/wp-client';
 import DesktopMenu from './DesktopMenu.astro';
 import HeaderIsland from './HeaderIsland';
 
@@ -20,6 +20,15 @@ let logoDark                = '';
 let logoAlt                 = 'Ridge Marketing';
 let desktopMenuItems: any[] = [];
 let mobileMenuItems: any[]  = [];
+
+// CMS menu URLs → site-relative paths, through nested children.
+// A bare host (no trailing slash) converts to '' — fall back to '/'.
+const relativizeLinks = (items: any[]): any[] =>
+  items.map((item) => ({
+    ...item,
+    url:      item.url ? convertCMSLink(item.url) || '/' : item.url,
+    children: item.children?.length ? relativizeLinks(item.children) : item.children,
+  }));
 
 try {
   const globalSettings  = await getGlobalSettings();
@@ -52,7 +61,9 @@ try {
     desktopMenuItems = await getMenuItems(primaryMenu.id);
   }
   if (mobileMenu) {
-    mobileMenuItems = await getMenuItems(mobileMenu.id);
+    // DesktopMenu/FooterMenu run convertCMSLink at render time, but the mobile
+    // menu is a React island (can't import wp-client), so relativize its links here
+    mobileMenuItems = relativizeLinks(await getMenuItems(mobileMenu.id));
   }
 
 } catch (e) {

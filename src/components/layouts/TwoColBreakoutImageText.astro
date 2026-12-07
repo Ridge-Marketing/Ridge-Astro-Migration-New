@@ -42,7 +42,6 @@ const textColor = settings.backgroundColor === 'black' ? 'text-white' : '';
 
 let imageWidth      = `xl:w-[calc(40%+2.25rem+(50vw-50%))]`;
 let imageCss        = ``;
-let imageStyle      = ``;
 let imgWrapperCss   = `xl:left-[62%]`;
 let FlexWrapperCss  = `xl:flex`;
 let textCss         = `xl:mr-9 xl:mr-14`;
@@ -57,8 +56,11 @@ if (content.imagePosition && content.imagePosition === `left`) {
 
 if (content.imageOverflow && content.imageOverflow === `overflow`) {
   imageWidth      = `xl:w-full`;
-  imageCss        = `h-full w-auto max-w-none overflow-visible block`;
-  imageStyle      = `height: 100%; width: auto; max-width: none;`;
+  // Breakout sizing only from xl, where the wrapper is absolute. It used to be
+  // an inline style (height:100%; width:auto; max-width:none), which can't be
+  // responsive, so on mobile the image rendered at its natural pixel width.
+  // Below xl the image fits the column, like Gatsby's width:100% + contain.
+  imageCss        = `block w-full h-auto xl:h-full xl:w-auto xl:max-w-none overflow-visible`;
 }
 
 ---
@@ -123,7 +125,6 @@ if (content.imageOverflow && content.imageOverflow === `overflow`) {
               src={imageUrl}
               alt={imageAlt}
               class={imageCss}
-              style={imageStyle}
               loading="lazy"
             />
           ) : (

@@ -90,19 +90,21 @@ const bottomHeadingMargin = isStack ? 'lg:mt-20' : '';
 
         return isStack ? (
           <div class={accentPadding}>
-            <div class="flex justify-start">
+            {/* Gatsby's IconTextBoxStack: centered on mobile, left-aligned from md
+                (the number circle from sm — Gatsby's mx-auto sm:ml-0) */}
+            <div class={`flex justify-center ${isNumber ? 'sm:justify-start mb-5' : 'md:justify-start'}`}>
               {feature === 'accent-line' && 
                 <span class={'block w-[138px] ml-auto mr-auto md:ml-0 md:mr-0 border-t-2 border-t-rm-green mb-7'}></span>
               }
               {isNumber ? (
-                <span class={`${theme.text.CIRCLE_NUM} w-[55px] h-[55px] border-rm-green text-rm-green`}>
+                <span class={`${theme.text.CIRCLE_NUM} w-[65px] h-[65px] border-rm-green text-rm-green`}>
                   {idx + 1}
                 </span>
               ) : iconUrl ? (
-                <img src={iconUrl} alt={iconAlt} class="h-[60px] w-auto mb-5" />
+                <img src={iconUrl} alt={iconAlt} class="h-[105px] w-auto mb-8" />
               ) : null}
             </div>
-            <div class="flex flex-col text-left">
+            <div class="flex flex-col text-center md:text-left">
               {item.heading && (
                 <h3 class={`${theme.text.H5} text-${textColor} mb-3`}>{item.heading}</h3>
               )}

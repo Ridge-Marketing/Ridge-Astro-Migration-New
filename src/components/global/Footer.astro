@@ -5,6 +5,7 @@
  */
 import { getGlobalSettings, getMenuItems, getMenus, convertCMSLink } from '@/lib/wp-client';
 import { theme } from '@/lib/theme';
+import DoNotSell from './DoNotSell.astro';
 
 interface Props {
   showCta?: boolean;
@@ -146,11 +147,14 @@ const currentYear = new Date().getFullYear();
       </ul>
     </div>
 
-    {content.copyright && (
-      <div class="block mt-16 lg:mt-32">
-        <small class={`${theme.text.FOOTER} text-[14px] inline`}>&copy; {currentYear}&nbsp;</small>
-        <small class={`${theme.text.FOOTER} text-[14px] inline`} set:html={content.copyright} />
-      </div>
-    )}
+    <div class="block mt-16 lg:mt-32">
+      {content.copyright && (
+        <>
+          <small class={`${theme.text.FOOTER} text-[14px] inline`}>&copy; {currentYear}&nbsp;</small>
+          <small class={`${theme.text.FOOTER} text-[14px] inline`} set:html={content.copyright} />
+        </>
+      )}
+      <DoNotSell />
+    </div>
   </div>
 </footer>

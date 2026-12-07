@@ -88,6 +88,10 @@
    breakpoint — breakpoints also add a .container max-width step. */
 @custom-variant 600 (@media (min-width: 600px));
 @custom-variant max-xl (@media (max-width: 1279px));
+/* group-hover WITHOUT Tailwind v4's @media (hover: hover) gate — v3 behavior.
+   On touch, iOS then treats the first tap as hover (reveals the overlay) and
+   the second as the click. Used for tap-to-reveal tiles (ProjectBlocks). */
+@custom-variant group-hover-any (&:is(:where(.group):hover *));
 
 /* ============================================
    Keyframes
@@ -438,8 +442,24 @@ input:-internal-autofill {
   @apply md:float-left md:mr-6 md:max-w-[40%] w-max;
 }
 
+.blog-container figure.alignright img, 
+.blog-container figure.alignleft img {
+  @apply max-w-full
+}
+
 .blog-container .has-text-align-center {
   @apply text-center;
+}
+.blog-container .wp-block-columns  {
+  @apply gap-6 mb-6
+}
+
+.blog-container .showMobile{
+  @apply md:hidden
+}
+
+.blog-container .showDesktop{
+  @apply hidden md:block
 }
 
 .blog-container figure.alignright::after,

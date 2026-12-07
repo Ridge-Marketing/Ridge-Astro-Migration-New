@@ -1,0 +1,157 @@
+---
+/**
+ * Footer "Do Not Sell or Share My Personal Information" link + dialog (CCPA
+ * opt-out). Port of Gatsby's DoNotSell.js + static/consent.js.
+ *
+ * Opt-out model: GTM loads for everyone unless the `ridge_consent` cookie is
+ * `opted_out` — Layout.astro checks it before loading GTM. Opting out clears
+ * the cookies already set, records the choice for 13 months and reloads so
+ * nothing keeps running this session. "Allow Again" sets it to `allowed`.
+ */
+import { theme } from '@/lib/theme';
+
+const LABEL = 'Do Not Sell or Share My Personal Information';
+---
+<button
+  type="button"
+  data-dns-open
+  class={`${theme.text.FOOTER} text-[14px] inline underline hover:text-rm-green ml-1 cursor-pointer`}
+>
+  {LABEL}
+</button>
+
+<div
+  data-dns-dialog
+  role="dialog"
+  aria-modal="true"
+  aria-label={LABEL}
+  hidden
+  class="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 px-6 [&[hidden]]:hidden"
+>
+  <div data-dns-panel class="relative w-full max-w-lg bg-rm-black text-rm-white p-8 text-left font-basic-sans">
+    <button
+      type="button"
+      data-dns-close
+      aria-label="Close"
+      class="absolute top-3 right-5 text-3xl leading-none hover:text-rm-green cursor-pointer"
+    >
+      &times;
+    </button>
+
+    <h2 class={`${theme.text.H5} mb-4`}>{LABEL}</h2>
+
+    <p class="text-sm leading-relaxed mb-6">
+      We use cookies and similar technologies to analyze traffic and improve your
+      experience, which may involve sharing information with third parties. You can
+      opt out below. See our
+      <a href="/privacy-policy/" class="underline hover:text-rm-green">privacy policy</a>
+      for details.
+    </p>
+
+    <div data-dns-opted-out hidden>
+      <p class="text-sm leading-relaxed mb-6 text-rm-green">
+        You have opted out. Analytics and sharing are disabled on this browser.
+      </p>
+      <button
+        type="button"
+        data-dns-optin
+        class={`${theme.button.BASE_STYLING} ${theme.button.GHOST_WHITE_HOVER_LIGHT} scale-75 origin-left cursor-pointer`}
+      >
+        Allow Again
+      </button>
+    </div>
+
+    <button
+      type="button"
+      data-dns-optout
+      hidden
+      class={`${theme.button.BASE_STYLING} ${theme.button.SOLID_GREEN_HOVER_LIGHT} scale-75 origin-left cursor-pointer disabled:opacity-50`}
+    >
+      Opt Out
+    </button>
+  </div>
+</div>
+
+<script>
+  const COOKIE_NAME = 'ridge_consent';
+  const COOKIE_DAYS = 395; // 13 months, the longest a consent record may be relied on
+
+  const setCookie = (name: string, value: string, days: number) => {
+    document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=${days * 86400}; SameSite=Lax`;
+  };
+
+  const hasOptedOut = () => /(?:^|; )ridge_consent=opted_out(?:;|$)/.test(document.cookie);
+
+  // Best-effort removal of every cookie JS can see. Analytics cookies (_ga,
+  // _fbp, …) are usually set on the parent domain (.ridgemarketing.com), so
+  // expire each name on the host and on every parent domain too — a delete
+  // without the matching domain leaves them in place.
+  const clearAllCookies = async () => {
+    const names = document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter(Boolean);
+    const parts = location.hostname.split('.');
+    const domains = [''];
+    for (let i = 0; i < parts.length - 1; i++) domains.push(`; domain=.${parts.slice(i).join('.')}`);
+
+    for (const name of names) {
+      for (const domain of domains) {
+        document.cookie = `${name}=; path=/; max-age=0; SameSite=Lax${domain}`;
+      }
+    }
+
+    // CookieStore also catches cookies on other paths where supported
+    const store = (window as any).cookieStore;
+    if (store?.getAll) {
+      try {
+        const cookies = await store.getAll();
+        await Promise.all(cookies.map((c: any) => store.delete({ name: c.name, domain: c.domain ?? undefined, path: c.path ?? '/' })));
+      } catch {}
+    }
+  };
+
+  const dialog    = document.querySelector<HTMLElement>('[data-dns-dialog]');
+  const panel     = dialog?.querySelector<HTMLElement>('[data-dns-panel]');
+  const openBtn   = document.querySelector<HTMLButtonElement>('[data-dns-open]');
+  const closeBtn  = dialog?.querySelector<HTMLButtonElement>('[data-dns-close]');
+  const optOutBtn = dialog?.querySelector<HTMLButtonElement>('[data-dns-optout]');
+  const optInBtn  = dialog?.querySelector<HTMLButtonElement>('[data-dns-optin]');
+  const optedOut  = dialog?.querySelector<HTMLElement>('[data-dns-opted-out]');
+
+  if (dialog && openBtn && optOutBtn && optInBtn && optedOut) {
+    const render = () => {
+      const out        = hasOptedOut();
+      optedOut.hidden  = !out;
+      optOutBtn.hidden = out;
+    };
+
+    const open = () => {
+      render();
+      dialog.hidden = false;
+      document.body.style.overflow = 'hidden';
+      (closeBtn ?? optOutBtn).focus();
+    };
+
+    const close = () => {
+      dialog.hidden = true;
+      document.body.style.overflow = '';
+      openBtn.focus();
+    };
+
+    openBtn.addEventListener('click', open);
+    closeBtn?.addEventListener('click', close);
+    dialog.addEventListener('click', (e) => { if (!panel?.contains(e.target as Node)) close(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !dialog.hidden) close(); });
+
+    optOutBtn.addEventListener('click', async () => {
+      optOutBtn.disabled    = true;
+      optOutBtn.textContent = 'Opting Out…';
+      await clearAllCookies();
+      setCookie(COOKIE_NAME, 'opted_out', COOKIE_DAYS); // after clearing, so the choice survives
+      location.reload();
+    });
+
+    optInBtn.addEventListener('click', () => {
+      setCookie(COOKIE_NAME, 'allowed', COOKIE_DAYS);
+      location.reload();
+    });
+  }
+</script>

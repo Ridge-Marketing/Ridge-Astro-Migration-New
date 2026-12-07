@@ -35,7 +35,9 @@ Secrets are read at request time via `getSecret()` from `astro:env/server`
 | `SENDGRID_API_KEY` | All `sendgrid-*` form endpoints                       |
 | `WP_SHEET_URL`     | Google Sheet logging endpoint                         |
 | `VERIFY_GATSBY`    | Shared secret for the sheet endpoint                  |
-| `HOLIDAY_EMAILS`   | JSON array of emails allowed to order on `/holiday-gift/` |
+| `HOLIDAY_EMAILS`   | Emails allowed to order on `/holiday-gift/` (JSON array or comma list) |
+
+**Claude: never read, grep or edit `.env`** — hand the user the line to paste.
 
 `SENDGRID_API_KEY`, `WP_AUTH` and `VERIFY_GATSBY` were exposed in the old repo
 and must be rotated. There is no `.env.example` in this repo yet.
@@ -119,6 +121,11 @@ src/
   (`rewriteCmsUploads` for Astro's `<Image>`, `toUploadsPath` in
   `netlifyImg` for islands); tested byte-identical to the absolute form.
   Build-time `getImage()` still gets the absolute URL (`toCmsUrl`).
+- **Page links are NOT rewritten inside island props.** The HTML link rewrite
+  only touches `href="…"` attributes, so URLs passed to a React island as data
+  stay absolute CMS links. Convert them in the `.astro` parent before passing
+  them down: `Header.astro`'s `relativizeLinks` does this for `MobileMenu`, whose
+  links used to point at `cms.ridgemarketing.com`.
 - Remote image sizing goes through `src/lib/remote-size.ts` (cached + retried)
   from `WpImage.astro`; never use `<Image inferSize>` directly — one 429 there
   fails the build. Unmeasurable images fall back to a plain `<img>`.
@@ -178,7 +185,7 @@ instead of guessing from REST output.
 | `group_69446878313aa`       | PPC 2026                     | lander 7895         |
 | `group_6989ffe558d3f`       | PPC 2026 (CMO Focus)         | lander 8465         |
 | `group_6984afb3574b1`       | AI Audit                     | 8212, 8682          |
-| `group_6b11b5f3195ae`       | HOLIDAY GIFT ORDER FORM (no fields yet) | page 10319 (`/holiday-gift/`) |
+| `group_6b11b5f3195ae`       | HOLIDAY GIFT ORDER FORM (JSON missing `hero`, `contact_info`) | page 10319 (`/holiday-gift/`) |
 
 - `functions.php` (theme) has the `acf/load_field_group` filter that forces
   `show_in_rest` on AI Audit and PPC 2026, plus the `/wp-json/options/all`
@@ -418,6 +425,12 @@ of most "content is narrower than production" bugs.
   @source inline("bg-rm-green bg-rm-pale-grey text-rm-green text-rm-white");
   ```
 - `@custom-variant` names can't start with `-`. Use `max-lg`, not `-lg`.
+- **`hover:` only applies on devices that can hover** in v4 (wrapped in
+  `@media (hover: hover)`); v3 applied it everywhere. Anything Gatsby revealed
+  on hover (opacity-0 → 100) got iOS's "first tap = hover, second tap = click"
+  for free; in v4 the first tap goes straight through the invisible link. For
+  tap-to-reveal, use the `group-hover-any:` variant (ungated, in `global.css`),
+  as `ProjectBlocks` does.
 - **Classes typed into ACF "classes" fields** (e.g. `bg-[#EFEEEE] mt-24` with
   background "custom") don't exist in source, so Tailwind won't generate them.
   They're listed in the second `@source inline()` in `global.css` (Gatsby used
@@ -461,29 +474,58 @@ All in `src/pages/api/`, `prerender = false`, named `*.json.ts`:
 `[...slug].astro` renders `components/layouts/holidayGift/HolidayGiftLanderWrapper.astro`
 instead of the page header + layouts (sticky black header, like
 `/visibility-audit/`). The page is **private** in WP, so its `acf` only comes
-back on authenticated requests. ACF groups: `hero`, `form` (intro +
-product gallery), `gallery` (people photo strip), `size_chart` (image, `chart_subtext` under it, text).
-Design: Figma "Holiday Lander 2026 (Desktop) v1" (node 11424:2647).
+back on authenticated requests. Design: Figma "Holiday Lander 2026"
+(desktop node 11424:2647, mobile 11424:3601).
 
-- Product gallery = static `WpImage`s switched by an inline script; the order
-  form is `global/FormHolidayGift.tsx`, built like the other `Form*.tsx`
-  islands (FormFields, error box, shared button). Sizes 3XS–5XL are hardcoded
-  to match the chart. Invite links prefill name/email:
-  `/holiday-gift/?email=…&full_name=…` (`setValue` in a `useEffect`, plus
-  `filled` to keep the labels up — same as FormLander2026's prefill).
-- Only emails in `HOLIDAY_EMAILS` (env, JSON array:
-  `HOLIDAY_EMAILS='["a@x.com","b@y.com"]'` in `.env`, no outer quotes in
-  Netlify) can order; the endpoint answers others `403 { notApproved }` and
-  the form says so. Checked before anything is logged.
-- People strip (`HolidayGiftPeople.astro`): 3 across below `lg` (Figma
-  mobile node 11424:3601), 6 across on desktop; each photo opens an
-  inline-script lightbox styled like `ImageGalleryModal`. Lightbox images are
-  capped at their natural size — the uploads are only ~450×612.
-- Approved orders log to the Google Sheet with `type: 'holiday-gift'` → the theme's
-  `ridge_google_sheet_connect` writes them to the "Holiday Gift Orders" tab
-  (or `SHEET_NAME_HOLIDAY` if defined). Then
-  `/api/sendgrid-holiday-gift.json` sends a plain (template-less) email to
-  `RECIPIENTS` in that file.
+Sections, in wrapper order (each renders only if its ACF group is set):
+
+| ACF field      | Component                     | Notes |
+| -------------- | ----------------------------- | ----- |
+| `hero`         | `HolidayGiftHero.astro`       | Desktop/mobile images; text vertically centered. Mobile adds a translucent dark box behind the h1 |
+| `form`         | `HolidayGiftForm.astro`       | `intro`, product `gallery` (static `WpImage`s switched by an inline script), and the order form box |
+| `gallery`      | `HolidayGiftPeople.astro`     | Photo strip, 3 across below `lg`, 6 on desktop. Each opens an inline-script lightbox (grey `#dfe3e4` behind images, capped at natural size — uploads are ~450×612) |
+| `size_chart`   | `HolidayGiftSizeChart.astro`  | `chart` image, `chart_subtext` (textarea, under the image), `text` WYSIWYG. `<small>` in `text` is styled by child selectors (half size, min 15px) |
+| `contact_info` | `HolidayContactInfo.astro`    | WYSIWYG string; H2/P theme styles applied with `[&_h2]:` child selectors |
+
+- ACF WYSIWYG over REST has **no `<p>` tags**, just `\r\n` — use
+  `whitespace-pre-line`, and style CMS markup with literal `[&_tag]:`
+  classes (Tailwind can't see classes built at runtime).
+- **acf-json is out of sync**: `group_6b11b5f3195ae.json` lacks `hero` and
+  `contact_info` (added in the DB). Don't sync it as-is — it would delete
+  them. Add fields in WP admin, or export the group first.
+
+### Order form (`global/FormHolidayGift.tsx`)
+
+- Built like the other `Form*.tsx` islands (FormFields, error box, shared
+  button). Sizes 3XS–5XL are hardcoded to match the chart.
+- Invite links prefill name/email: `/holiday-gift/?email=…&full_name=…`
+  (`setValue` in a `useEffect`, plus `filled` to keep the labels up).
+  `FormFields` `Input` also takes `prefilled` (→ `defaultValue`; never
+  `value`, which made every input on the site read-only).
+- Submit flow: `/api/sendgrid-holiday-gift.json` first. It checks the
+  allow-list (unlisted → `403 { notApproved }`, nothing sent or logged).
+  If approved, the form POSTs to `/api/google-sheet.json` with
+  `type: 'holiday-gift'` (logged even if the email failed). The theme's
+  `ridge_google_sheet_connect` writes it to the "Holiday Gift Orders" tab
+  (or `SHEET_NAME_HOLIDAY`).
+- Success: the order is saved to localStorage (`holidayGiftOrder`) and the
+  form is replaced by `OrderRecap` (size, ship-to, email). Return visits
+  show "You've already placed your order on …" — client-side only, not a
+  real duplicate check.
+- Help contact everywhere is `aquincy@ridgemarketing.com`.
+
+### Endpoint (`api/sendgrid-holiday-gift.json.ts`)
+
+- Plain (template-less) text + HTML email. Recipients are hardcoded in the
+  file: **currently `dev@ridgemarketing.com` only for testing** — the
+  real `to`/`cc` (aquincy, rquincy, dev, chase) are commented out. Switch
+  before launch.
+- `HOLIDAY_EMAILS` parsing is tolerant: JSON array, quoted JSON, smart or
+  escaped quotes, or a plain comma/space/newline list all work; matching is
+  case-insensitive. Each request logs
+  `[sendgrid-holiday-gift] HOLIDAY_EMAILS: N chars, M emails parsed`
+  (counts only). Netlify stores the value literally and functions only see
+  changes after a **redeploy**; the var needs the Functions scope.
 
 ## PPC landers
 
@@ -595,10 +637,15 @@ GridDev), WebDesignApproach (empty in Gatsby too), QuotesPpc.
 
 ### Open items / known gaps
 
-- **Cookie consent**: Gatsby (Jul 2026) loads GTM only after consent
-  (`ConsentLoader` / `src/static/consent.js`), adds a Do-Not-Sell link in the
-  footer, and dropped Mouseflow. Astro's `Layout.astro` still loads GTM
-  unconditionally — must be ported before launch.
+- **Cookie consent / "Do Not Sell"** (ported 2026-12-07): same opt-out model
+  as Gatsby's `consent.js`. `Layout.astro` skips GTM when the
+  `ridge_consent=opted_out` cookie is set; `global/DoNotSell.astro` (in the
+  footer's copyright row, always rendered) is the link + dialog. Opt Out
+  clears the cookies JS can see (also on parent domains, where `_ga`/`_fbp`
+  live — Gatsby's version missed those), sets the cookie for 395 days and
+  reloads; "Allow Again" sets `allowed`. The GTM `<noscript>` iframe still
+  loads for no-JS visitors regardless (Gatsby had none). Testing Opt Out on
+  `localhost` wipes every localhost cookie, other local apps' included.
 - **Retired pages**: `/wrapped_2024/` and `/lander/your-marketing-dream-team/`
   (plus the old `/your-marketing-dream-team/` short link) 301 to `/`
   (2026-11-11), in both `public/_redirects` and `redirects.json`. Their

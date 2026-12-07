@@ -52,6 +52,15 @@ export default function HeaderIsland({
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  // The menu stays open while the next page loads (see MobileMenu). If the
+  // browser restores this page from the back/forward cache, it would come back
+  // open — close it then.
+  useEffect(() => {
+    const onPageShow = (e: PageTransitionEvent) => { if (e.persisted) setShowMenu(false); };
+    window.addEventListener('pageshow', onPageShow);
+    return () => window.removeEventListener('pageshow', onPageShow);
+  }, []);
+
   const textColor = color === 'black' ? 'text-rm-white' : 'text-rm-black';
   const logo = color === 'black' ? logoDark : logoLight;
   const logoClasses = color === 'black' ? 'w-[250px] sm:w-[275px] xl:w-[300px]' : 'w-[175px] sm:w-[250px] xl:w-[300px]';

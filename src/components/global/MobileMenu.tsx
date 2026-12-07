@@ -10,6 +10,15 @@ const ChevronRight = ({ className }: { className?: string }) => (
   </svg>
 );
 
+// Links to another page are full page loads (no client router, unlike
+// Gatsby), so the menu stays open until the new page replaces it — closing it
+// first flashed the current page before the reload. Only links to the page
+// you're on (e.g. #anchors) close it, since nothing else would.
+function closeIfSamePage(e: React.MouseEvent<HTMLAnchorElement>, setShowMenu: (show: boolean) => void) {
+  const link = e.currentTarget;
+  if (link.origin === location.origin && link.pathname === location.pathname) setShowMenu(false);
+}
+
 interface MenuItemProps {
   navItem: any;
   setShowMenu: (show: boolean) => void;
@@ -23,7 +32,7 @@ function MenuItem({ navItem, setShowMenu }: MenuItemProps) {
     <li className="font-basic-sans font-light text-21px leading-28px group flex flex-col h-full justify-center relative bg-white">
       <div className="flex justify-between items-center">
         <a
-          onClick={() => setShowMenu(false)}
+          onClick={(e) => closeIfSamePage(e, setShowMenu)}
           title={navItem.title?.rendered || navItem.title}
           href={navItem.url}
           className="py-2 border-b border-transparent flex items-center group-hover:text-rm-green group-hover:border-rm-green"
@@ -52,7 +61,7 @@ function MenuItem({ navItem, setShowMenu }: MenuItemProps) {
                 return (
                   <a
                     key={idx}
-                    onClick={() => setShowMenu(false)}
+                    onClick={(e) => closeIfSamePage(e, setShowMenu)}
                     href={subItem.url}
                     className={`group/link flex text-black hover:text-white focus:text-white bg-rm-pale-grey hover:bg-black focus:bg-black transition-all duration-300 ease-out w-max px-6 ${children.length > 6 ? '-ml-1' : 'md:-ml-1'} py-2 items-center rounded-md`}
                   >
@@ -70,7 +79,7 @@ function MenuItem({ navItem, setShowMenu }: MenuItemProps) {
               return (
                 <a
                   key={idx}
-                  onClick={() => setShowMenu(false)}
+                  onClick={(e) => closeIfSamePage(e, setShowMenu)}
                   href={subItem.url}
                   className="flex hover:text-rm-green hover:underline"
                 >
