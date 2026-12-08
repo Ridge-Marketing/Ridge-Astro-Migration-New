@@ -389,7 +389,7 @@ tailwind.config container, measured on production at 380–1700px:
 | < 640    | 100%      | 1.5rem                      |
 | ≥ 640    | 640px     | 1.5rem                      |
 | ≥ 700    | 700px     | 0                           |
-| ≥ 930    | 930px     | 0                           |
+| ≥ 930    | 930px     | 1.5rem (Gatsby: 0; was flush to the edge) |
 | ≥ 1280   | 1280px    | 3rem                        |
 
 It's layered, so utilities on the same element win, as in Gatsby —

@@ -234,6 +234,8 @@
   }
   @media (width >= 930px) {
     max-width: 930px;
+    /* Gatsby had 0 here; content sat flush against the viewport edge at 930–1279 */
+    padding-inline: 1.5rem;
   }
   @media (width >= 1280px) {
     max-width: 1280px;

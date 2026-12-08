@@ -46,7 +46,7 @@ if (desktop_image && mobile_image) {
             width={wp_large_image.width}
             height={wp_large_image.height}
             sizes="100vw"
-            class={`z-0 relative hidden min-[1920px]:block w-full h-auto max-h-[1077px] object-cover`}
+            class={`z-0 relative hidden 2xl:block w-full h-auto max-h-[760px] object-cover`}
         />
     }
     {wp_desktop_image && 
@@ -62,13 +62,13 @@ if (desktop_image && mobile_image) {
             src={wp_mobile_image.source_url} 
             width={wp_mobile_image.width} 
             height={wp_mobile_image.height} 
-            class={`z-0 relative block md:hidden w-full h-auto`}
+            class={`z-0 relative block md:hidden w-full h-auto object-cover min-h-[530px]`}
         />
     }
     <div class="container mx-auto">
         {/* Mobile (below md, same switch as the hero images): centered in a
             translucent box (Figma mobile node 11424:3738). Desktop unchanged. */}
-        <div class="!absolute top-1/2 -translate-y-1/2 z-10 max-md:inset-x-6 max-md:flex max-md:justify-center">
+        <div class="!absolute top-16 md:top-1/2 md:-translate-y-1/2 z-10 max-md:inset-x-6 max-md:flex max-md:justify-center">
             {text &&
                 <h1 class={`${theme.text.HERO} text-white max-md:bg-[rgba(0,18,23,0.5)] max-md:w-full max-md:max-w-[340px] max-md:min-h-[138px] max-md:flex max-md:items-center max-md:justify-center max-md:text-center max-md:px-4 max-md:py-4 max-md:!text-50px max-md:!leading-[0.995]`} set:html={text}/>
             }
