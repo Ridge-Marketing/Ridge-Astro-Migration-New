@@ -74,7 +74,7 @@ const btnBase =
 const btnStyle =
   'SOLID_GREEN_HOVER_DARK text-rm-black border-rm-green bg-rm-green hover:bg-rm-black hover:text-rm-white hover:border-rm-black';
 
-export default function FormHolidayGift({ classes = '', submitLabel = 'Get My Gift' }: FormHolidayGiftProps) {
+export default function FormHolidayGift({ classes = '', submitLabel = 'PLACE MY GIFT ORDER' }: FormHolidayGiftProps) {
   const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm();
   const [status, setStatus]                                                       = useState<string | false>(false);
   // The placed order (from this submit, or saved in localStorage on an earlier
