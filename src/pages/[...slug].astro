@@ -13,9 +13,9 @@ import AuditLanderWrapper from '@/components/layouts/auditLander/AuditLanderWrap
 import HolidayGiftLanderWrapper from '@/components/layouts/holidayGift/HolidayGiftLanderWrapper.astro';
 import { getPages, getGlobalSettings, extractPath, transformKeys } from '@/lib/wp-client';
 
-const RETIRED = ['/wrapped_2024/', '/agency-overview/careers/'];
-
 export async function getStaticPaths() {
+  // Must live inside: getStaticPaths runs in its own scope and can't see frontmatter consts
+  const RETIRED  = ['/wrapped_2024/', '/agency-overview/careers/'];
   const allPages = await getPages();
 
   return allPages
