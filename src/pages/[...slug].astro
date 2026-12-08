@@ -87,6 +87,8 @@ const is404             = title === '404';
 const aiAudit         = uri === '/visibility-audit/' && page.acf?.hero ? page.acf : null;
 const holidayGift     = uri === '/holiday-gift/' ? page.acf : null;
 const oneOff          = (aiAudit || holidayGift) ? true : false;
+// `showfootercta` (true/false) is only on the holiday group; pages without it keep the CTA
+const showFooterCta   = page.acf?.showfootercta ?? true;
 
 // Accent colors
 const accentColor     = page.acf?.accent_color || '#A9CF38';
@@ -111,6 +113,7 @@ if (title === 'Portfolio' && portfolioHeader && Object.keys(portfolioHeader).len
   favicon={favicon}
   headerColor={oneOff ? 'black' : headerColor}
   headerPosition={oneOff ? 'sticky' : undefined}
+  showFooterCta={showFooterCta}
   accentColor={accentColor}
   secondaryColor={secondaryColor}
 >

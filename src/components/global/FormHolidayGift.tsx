@@ -40,13 +40,13 @@ function OrderRecap({ order, justPlaced }: { order: PlacedOrder; justPlaced: boo
     : null;
 
   return (
-    <div className="bg-rm-black text-white py-6 px-6 mt-3" role="status">
+    <div id="holidayFormConfirmation" className="bg-rm-black text-white py-6 px-6 mt-3" role="status">
       <p className="font-basic-sans font-bold text-21px leading-28px">
         {justPlaced
           ? `Thank you${firstName ? `, ${firstName}` : ''}! Your order has been placed.`
           : `You've already placed your order${placedOn ? ` on ${placedOn}` : ''}.`}
       </p>
-      <p className='font-basic-sans'>Your vest will be shipped in early January.</p>
+      <p className='font-basic-sans'>Your vest will be delivered in early January.</p>
       <dl className="font-basic-sans text-18px leading-26px mt-4 grid grid-cols-[max-content_1fr] gap-x-6 gap-y-2">
         <dt className="font-bold">Size</dt>
         <dd>{order.size}</dd>
@@ -62,7 +62,7 @@ function OrderRecap({ order, justPlaced }: { order: PlacedOrder; justPlaced: boo
       </dl>
 
       <p className="font-basic-sans font-bold text-18px leading-26px mt-5">
-        Happy holidays from everyone at the barn. Need to change something? Email{' '}
+        Happy holidays from everyone at the Barn. Need to change something? Email{' '}
         <a href="mailto:aquincy@ridgemarketing.com" className="underline">aquincy@ridgemarketing.com</a>.
       </p>
     </div>
