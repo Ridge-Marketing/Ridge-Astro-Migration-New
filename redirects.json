@@ -45,7 +45,7 @@
         "fromPath": "/our-team", "toPath": "/agency-overview/our-team"
     },
     {
-        "fromPath": "/careers", "toPath": "/agency-overview/careers"
+        "fromPath": "/careers", "toPath": "/"
     },
     {
         "fromPath": "/blog-landing", "toPath": "/blog"
@@ -655,5 +655,8 @@
     },
     {
         "fromPath": "/wrapped_2024/", "toPath": "/"
+    },
+    {
+        "fromPath": "/agency-overview/careers/", "toPath": "/"
     }
 ]

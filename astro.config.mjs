@@ -40,6 +40,7 @@ export default defineConfig({
       !page.includes('/lander/') &&
       !page.includes('/thank-you') &&
       !page.includes('/wrapped_2024/') &&
+      !page.includes('/agency-overview/careers/') &&
       !previewSlugs.some((slug) => page.endsWith(`/blog/${slug}/`)),
   }), partytown({
     // Third-party scripts (GTM and everything it loads: GA4, Meta Pixel,

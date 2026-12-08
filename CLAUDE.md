@@ -654,7 +654,8 @@ GridDev), WebDesignApproach (empty in Gatsby too), QuotesPpc.
   `localhost` wipes every localhost cookie, other local apps' included.
 - **Retired pages**: `/wrapped_2024/` and `/lander/your-marketing-dream-team/`
   (plus the old `/your-marketing-dream-team/` short link) 301 to `/`
-  (2026-11-11), in both `public/_redirects` and `redirects.json`. Their
+  (2026-11-11), as does `/agency-overview/careers/` (and `/careers`, 2026-12-08;
+  `RETIRED` in `[...slug].astro`), in both `public/_redirects` and `redirects.json`. Their
   routes skip them in `getStaticPaths`. A built page at a path shadows a
   plain Netlify redirect, so retiring any page needs both steps.
 - **By-ID lookups return `null` on failure** (`getProjectById`,

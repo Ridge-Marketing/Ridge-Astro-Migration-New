@@ -13,16 +13,18 @@ import AuditLanderWrapper from '@/components/layouts/auditLander/AuditLanderWrap
 import HolidayGiftLanderWrapper from '@/components/layouts/holidayGift/HolidayGiftLanderWrapper.astro';
 import { getPages, getGlobalSettings, extractPath, transformKeys } from '@/lib/wp-client';
 
+const RETIRED = ['/wrapped_2024/', '/agency-overview/careers/'];
+
 export async function getStaticPaths() {
   const allPages = await getPages();
 
   return allPages
     .filter((page: any) => {
       const path = extractPath(page.link);
-      // Exclude the front page (handled by index.astro), and /wrapped_2024/,
-      // which 301s to the homepage (public/_redirects, redirects.json) — a
+      // Exclude the front page (handled by index.astro), and retired pages
+      // that 301 to the homepage (public/_redirects, redirects.json) — a
       // built page would shadow the redirect on Netlify
-      return page.slug !== 'homepage' && path !== '/' && path !== '/wrapped_2024/';
+      return page.slug !== 'homepage' && path !== '/' && !RETIRED.includes(path);
     })
     .map((page: any) => {
       const path = extractPath(page.link);

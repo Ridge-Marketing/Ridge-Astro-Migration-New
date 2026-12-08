@@ -24,7 +24,7 @@
 /testimonials  /results  301
 /about-us  /agency-overview  301
 /our-team  /agency-overview/our-team  301
-/careers  /agency-overview/careers  301
+/careers  /  301
 /blog-landing  /blog  301
 /newsletter-signup  /contact  301
 /ppc-marketing-agency  /service/sem-ppc  301
@@ -226,3 +226,5 @@
 /your-marketing-dream-team/  /  301
 /lander/your-marketing-dream-team/  /  301
 /wrapped_2024/  /  301
+/agency-overview/careers/  /  301
+/agency-overview/careers  /  301
